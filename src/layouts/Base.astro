@@ -1,0 +1,160 @@
+---
+interface Props {
+  title: string;
+  description: string;
+}
+const { title, description } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const fullTitle = title === "Addonium" ? title : `${title} · Addonium`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+  </head>
+  <body>
+    <header class="site-header">
+      <nav aria-label="Main">
+        <a class="brand" href="/">Addonium</a>
+        <ul>
+          <li><a href="/download/">Download</a></li>
+          <li><a href="https://docs.addonium.app">Docs</a></li>
+          <li><a href="https://github.com/addonium-app/addonium">GitHub</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <ul>
+        <li><a href="/privacy/">Privacy</a></li>
+        <li><a href="/terms/">Terms</a></li>
+        <li><a href="https://github.com/addonium-app/addonium/security/policy">Security</a></li>
+        <li><a href="https://github.com/addonium-app/addonium/blob/main/LICENSE">Apache-2.0</a></li>
+      </ul>
+      <p class="notice">
+        Addonium is not affiliated with or endorsed by Blizzard Entertainment, CurseForge/Overwolf,
+        Wago or WoWInterface. World of Warcraft and Battle.net are trademarks or registered
+        trademarks of Blizzard Entertainment, Inc.
+      </p>
+    </footer>
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    --bg: #fbfbfd;
+    --fg: #1d1d1f;
+    --muted: #5f5f66;
+    --accent: #0b63ce;
+    --card: #ffffff;
+    --border: #e3e3e8;
+    font-family:
+      system-ui,
+      -apple-system,
+      "Segoe UI",
+      Roboto,
+      sans-serif;
+    line-height: 1.6;
+    color: var(--fg);
+    background: var(--bg);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111114;
+      --fg: #ececf1;
+      --muted: #a1a1aa;
+      --accent: #6cb2ff;
+      --card: #1a1a1f;
+      --border: #2c2c33;
+    }
+  }
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0;
+  }
+  a {
+    color: var(--accent);
+  }
+  main,
+  .site-header nav,
+  .site-footer {
+    max-width: 52rem;
+    margin: 0 auto;
+    padding: 0 1.25rem;
+  }
+  .site-header nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: 1rem;
+  }
+  .site-header ul,
+  .site-footer ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .brand {
+    font-weight: 700;
+    font-size: 1.15rem;
+    color: var(--fg);
+    text-decoration: none;
+  }
+  main {
+    padding-block: 2rem 4rem;
+  }
+  h1 {
+    font-size: clamp(2rem, 5vw, 2.8rem);
+    line-height: 1.15;
+    margin-block: 0.5rem 1rem;
+  }
+  .lead {
+    font-size: 1.2rem;
+    color: var(--muted);
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem 1.5rem;
+    margin-block: 1.5rem;
+  }
+  .button {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    padding: 0.7rem 1.3rem;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .site-footer {
+    border-top: 1px solid var(--border);
+    padding-block: 1.5rem 3rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .notice {
+    margin-top: 1rem;
+  }
+  code {
+    font-size: 0.9em;
+    word-break: break-all;
+  }
+</style>

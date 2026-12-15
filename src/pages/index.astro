@@ -1,15 +1,79 @@
 ---
-// Placeholder until the landing page lands (#2).
+import Base from "../layouts/Base.astro";
+import { downloadInfo, getLatestRelease } from "../lib/release";
+
+const latest = downloadInfo(await getLatestRelease());
 ---
 
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Addonium</title>
-  </head>
-  <body>
-    <h1>Addonium</h1>
-    <p>A World of Warcraft addon manager for macOS. Coming soon.</p>
-  </body>
-</html>
+<Base
+  title="Addonium"
+  description="One World of Warcraft addon manager for CurseForge, Wago Addons, WoWInterface and GitHub Releases, with a launcher that works with Battle.net. Built for Apple Silicon Macs."
+>
+  <h1>All your WoW addons, one app.</h1>
+  <p class="lead">
+    Addonium manages addons from CurseForge, Wago Addons, WoWInterface and GitHub Releases in a
+    single Mac app, and launches the game through Battle.net instead of around it.
+  </p>
+
+  {
+    latest ? (
+      <p>
+        <a class="button" href="/download/">Download Addonium {latest.version}</a>
+      </p>
+    ) : (
+      <div class="card">
+        <strong>Early development.</strong> There's nothing to download yet. Follow progress on the{" "}
+        <a href="https://github.com/addonium-app/addonium/milestones">roadmap</a>.
+      </div>
+    )
+  }
+
+  <h2>What it will do</h2>
+  <ul>
+    <li><strong>All your sources in one place</strong>, in the order you prefer.</li>
+    <li>
+      <strong>Adopts what you already have:</strong> finds your installs and existing addons, matches
+      them to their sources and asks before taking over.
+    </li>
+    <li>
+      <strong>Safe updates:</strong> atomic installs, one-click rollback, and a backup of your
+      <code>WTF</code> settings before every update batch.
+    </li>
+    <li>
+      <strong>Launcher:</strong> launches each game version through Battle.net, shows patch status,
+      and helps when the Blizzard Agent stops responding.
+    </li>
+    <li><strong>News</strong> from WoW sources, filtered per game version.</li>
+    <li>
+      <strong>Moving computers:</strong> export a snapshot to a folder you choose and import it on
+      another Mac.
+    </li>
+  </ul>
+
+  <h2>Principles</h2>
+  <ul>
+    <li>
+      <strong>Your keys, your calls.</strong> You use your own API keys, stored only in the macOS Keychain.
+      Requests go straight from the app to each source. There is no Addonium server.
+    </li>
+    <li>
+      <strong>No telemetry.</strong> Nothing is sent anywhere except what your actions need, plus an
+      optional daily update check you choose during setup. Updates install only when you say so.
+    </li>
+    <li>
+      <strong>Hands off the game.</strong> Addonium never modifies game files and never sees your
+      Battle.net login.
+    </li>
+    <li>
+      <strong>Respect for authors.</strong> If an author turns off third-party distribution on a site,
+      Addonium never downloads the addon from there.
+    </li>
+  </ul>
+
+  <h2>Learn more</h2>
+  <ul>
+    <li><a href="https://docs.addonium.app/users/">Player guide</a></li>
+    <li><a href="https://docs.addonium.app/integrators/">For addon authors</a></li>
+    <li><a href="https://github.com/addonium-app/addonium">Source code on GitHub</a> (Apache-2.0)</li>
+  </ul>
+</Base>
