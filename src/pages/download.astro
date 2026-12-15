@@ -1,0 +1,74 @@
+---
+import Base from "../layouts/Base.astro";
+import { downloadInfo, getLatestRelease } from "../lib/release";
+
+const latest = downloadInfo(await getLatestRelease());
+const size = latest ? `${(latest.dmg.size / 1_000_000).toFixed(1)} MB` : "";
+const date = latest
+  ? new Date(latest.publishedAt).toLocaleDateString("en-GB", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+      timeZone: "UTC",
+    })
+  : "";
+---
+
+<Base title="Download" description="Download Addonium for Apple Silicon Macs.">
+  <h1>Download Addonium</h1>
+
+  {
+    latest ? (
+      <>
+        <div class="card">
+          <p>
+            <strong>Version {latest.version}</strong>, released {date}
+          </p>
+          <p>
+            <a class="button" href={latest.dmg.url}>
+              Download for Mac (Apple Silicon)
+            </a>
+          </p>
+          <p>
+            {latest.dmg.name} · {size}
+          </p>
+          {latest.dmg.sha256 && (
+            <p>
+              SHA-256: <code>{latest.dmg.sha256}</code>
+            </p>
+          )}
+          <p>
+            <a href={latest.releaseUrl}>Release notes and all files</a>
+          </p>
+        </div>
+        <h2>Installing</h2>
+        <ol>
+          <li>Open the downloaded <code>.dmg</code>.</li>
+          <li>Drag Addonium into your Applications folder.</li>
+          <li>
+            Open it from Applications. The app is signed and notarized by Apple, so macOS opens it
+            without warnings.
+          </li>
+        </ol>
+      </>
+    ) : (
+      <div class="card">
+        <p>
+          <strong>Not released yet.</strong> Addonium is in early development. Follow progress on
+          the <a href="https://github.com/addonium-app/addonium/milestones">roadmap</a>, or watch
+          the <a href="https://github.com/addonium-app/addonium/releases">releases page</a>.
+        </p>
+      </div>
+    )
+  }
+
+  <h2>Requirements</h2>
+  <ul>
+    <li>A Mac with Apple Silicon (M-series). Intel Macs aren't supported.</li>
+    <li>World of Warcraft installed through Battle.net.</li>
+    <li>
+      API keys for the sources you want: CurseForge and Wago Addons need your own key. WoWInterface
+      and GitHub work without one. See the <a href="https://docs.addonium.app/users/">player guide</a>.
+    </li>
+  </ul>
+</Base>
