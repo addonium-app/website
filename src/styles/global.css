@@ -1,0 +1,290 @@
+/* Addonium site styles. Brand palette and type from addonium-app/addonium assets/brand. */
+
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("/fonts/SpaceGrotesk-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* Brand */
+  --violet: #5a48e0;
+  --violet-light: #8f82f5;
+  --amber: #f5a524;
+  --ink: #17162b;
+  --paper: #f7f6fb;
+
+  /* Theme (light) */
+  --bg: var(--paper);
+  --fg: var(--ink);
+  --muted: #5d5b72;
+  --surface: #ffffff;
+  --surface-2: #efedf8;
+  --border: #e2e0ee;
+  --accent: var(--violet);
+  --accent-fg: #ffffff;
+  --shadow: 0 1px 2px rgb(23 22 43 / 0.06), 0 12px 32px -12px rgb(23 22 43 / 0.18);
+
+  /* Always-dark surfaces (hero, principles band) */
+  --night: #100f20;
+  --night-fg: #eceaf7;
+  --night-muted: #a7a4c2;
+  --night-line: rgb(255 255 255 / 0.09);
+
+  --display: "Space Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --radius: 16px;
+  --wrap: 72rem;
+
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.6;
+  color: var(--fg);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0c0b18;
+    --fg: #eceaf7;
+    --muted: #a7a4c2;
+    --surface: #17162b;
+    --surface-2: #1e1d36;
+    --border: #2a2845;
+    --accent: var(--violet-light);
+    --accent-fg: #100f20;
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 16px 40px -16px rgb(0 0 0 / 0.6);
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+a {
+  color: var(--accent);
+  text-underline-offset: 0.2em;
+}
+:focus-visible {
+  outline: 3px solid var(--amber);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+h1,
+h2,
+h3 {
+  font-family: var(--display);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+p {
+  text-wrap: pretty;
+}
+code {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 0.88em;
+  overflow-wrap: anywhere;
+}
+.muted {
+  color: var(--muted);
+}
+.wrap {
+  max-width: var(--wrap);
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 4vw, 2rem);
+}
+.skip {
+  position: absolute;
+  left: -999px;
+}
+.skip:focus {
+  left: 1rem;
+  top: 1rem;
+  z-index: 10;
+  background: var(--surface);
+  padding: 0.5rem 1rem;
+}
+
+/* Buttons */
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.8rem 1.35rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-fg);
+  font-weight: 650;
+  text-decoration: none;
+  border: 1px solid transparent;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
+}
+.button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px -10px var(--accent);
+}
+.button.small {
+  padding: 0.4rem 0.95rem;
+  font-size: 0.92rem;
+}
+.button.ghost {
+  background: transparent;
+  color: inherit;
+  border-color: currentColor;
+}
+.button.ghost:hover {
+  box-shadow: none;
+  background: rgb(127 127 127 / 0.12);
+}
+
+/* Header */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  backdrop-filter: saturate(1.4) blur(14px);
+  border-bottom: 1px solid var(--border);
+}
+.site-header nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.85rem;
+}
+.site-header ul {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.9rem, 2.5vw, 1.75rem);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.site-header a:not(.button) {
+  color: inherit;
+  text-decoration: none;
+  font-weight: 550;
+  opacity: 0.85;
+}
+.site-header a:not(.button):hover {
+  opacity: 1;
+}
+.brand img {
+  height: 30px;
+  width: auto;
+}
+/* On the landing page the header sits on the dark hero. */
+.landing .site-header {
+  position: absolute;
+  inset: 0 0 auto;
+  background: transparent;
+  backdrop-filter: none;
+  border: 0;
+  color: var(--night-fg);
+}
+.landing .site-header .button {
+  background: var(--violet);
+  color: #fff;
+}
+@media (max-width: 40rem) {
+  .hide-sm {
+    display: none;
+  }
+}
+
+/* Plain pages (download, 404, legal) */
+.prose {
+  max-width: 50rem;
+  padding-block: clamp(2.5rem, 6vw, 4.5rem) 5rem;
+}
+.prose h1 {
+  font-size: clamp(2.2rem, 5vw, 3.2rem);
+  margin: 0 0 1rem;
+}
+.prose h2 {
+  font-size: 1.45rem;
+  margin: 2.5rem 0 0.75rem;
+}
+.lead {
+  font-size: 1.15rem;
+  color: var(--muted);
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem 1.5rem;
+  margin-block: 1.25rem;
+  box-shadow: var(--shadow);
+}
+
+/* Footer */
+.site-footer {
+  border-top: 1px solid var(--border);
+  padding-block: 3rem 2rem;
+  font-size: 0.93rem;
+}
+.footer-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 2rem;
+}
+.footer-grid img {
+  height: 25px;
+  width: auto;
+}
+.footer-grid ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.45rem;
+}
+.footer-grid a {
+  color: inherit;
+  text-decoration: none;
+  opacity: 0.8;
+}
+.footer-grid a:hover {
+  opacity: 1;
+  text-decoration: underline;
+}
+.notice {
+  margin-top: 2.5rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+@media (max-width: 40rem) {
+  .footer-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .footer-grid > div {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Motion is decoration only: everything is fully readable without it. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
