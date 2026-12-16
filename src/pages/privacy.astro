@@ -99,6 +99,32 @@ const LAST_UPDATED = "16 December 2026";
     </li>
   </ul>
 
+  <h3>Planned: sending addon data to its author</h3>
+  <p>
+    A future version will let you send data that an addon has collected (for example loot tables
+    or diagnostics) to that addon's author, if the author has
+    <a href="https://docs.addonium.app/integrators/toc-fields/#planned-user-triggered-upload-action-post-v1-draft">set it up</a>.
+    It isn't built yet. As designed:
+  </p>
+  <ul>
+    <li>
+      Nothing is sent unless you click <strong>Submit data</strong> on that addon. Before sending, a
+      dialog shows where the data goes, the author's page explaining what they collect, its size,
+      and which accounts and characters it covers, and you can preview exactly what will be sent.
+      You can mark an addon as trusted to skip the dialog. That trust resets if the addon changes
+      where it sends data or what it sends.
+    </li>
+    <li>
+      The data goes straight to the author's server, never to us. It is one saved-data file the
+      addon declares. Your Battle.net account folder names are replaced with anonymous numbers.
+      Nothing is sent while the game is running.
+    </li>
+    <li>
+      Once sent, the data is handled under the author's own policy, which the dialog links to.
+    </li>
+  </ul>
+  <p>We'll update this policy before the feature ships.</p>
+
   <h2>The websites</h2>
   <p>
     <code>addonium.app</code> and <code>docs.addonium.app</code> are static websites hosted on
