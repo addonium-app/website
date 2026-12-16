@@ -1,0 +1,147 @@
+---
+// Legal page: changes need the maintainer's approval (CLAUDE.md, hard rule 5). It must describe
+// what the app (addonium-app/addonium) and this site actually do. When their behaviour changes,
+// update this page in the same cycle and bump LAST_UPDATED.
+import Base from "../layouts/Base.astro";
+
+const LAST_UPDATED = "16 December 2026";
+---
+
+<Base
+  title="Privacy policy"
+  description="Addonium collects no personal data: no accounts, no telemetry, no cookies. What the app and this website do, and which services they contact."
+>
+  <h1>Privacy policy</h1>
+  <p class="lead">
+    Short version: Addonium doesn't collect any data about you. There are no accounts, no
+    analytics, no telemetry and no cookies, and there is no Addonium server. The app only reaches
+    the network or reads folders outside its own when you've asked it to.
+  </p>
+  <p><small>Last updated {LAST_UPDATED}.</small></p>
+
+  <h2>Who we are</h2>
+  <p>
+    Addonium (the app) and the websites <code>addonium.app</code> and
+    <code>docs.addonium.app</code> are published by <strong>Lambda Twelve PC</strong>, a private
+    company registered in Greece ("we", "us"). For anything about privacy, email
+    <a href="mailto:privacy@addonium.app">privacy@addonium.app</a>.
+  </p>
+
+  <h2>The app</h2>
+
+  <h3>What stays on your computer</h3>
+  <p>
+    Everything Addonium knows stays on your Mac: its list of your addons and where they came from,
+    your settings, and the backups it makes. Your API keys for addon sources are stored only in the
+    macOS Keychain. None of this is sent to us. We have no server to send it to.
+  </p>
+
+  <h3>What it sends, and to whom</h3>
+  <p>
+    Addonium talks directly to the services below, and only for the reasons given. Each of these
+    services sees your IP address, as any website you visit does, and handles it under its own
+    privacy policy. Apart from the key or token you gave a source, which identifies your account
+    there, Addonium sends nothing that identifies you or your installation.
+  </p>
+  <ul>
+    <li>
+      <strong>Addon sources</strong> (CurseForge, Wago Addons, WoWInterface and GitHub), only the
+      ones you enable. Addonium asks them about your addons when you check for updates, search,
+      install, or match addons you already have. Requests contain addon identifiers, search terms,
+      and fingerprints (hashes) of your addon files, which are used to recognise which addon and
+      version you have. They also carry the API key or token you gave for that source. Checking for
+      addon updates when Addonium starts is off until you turn it on.
+    </li>
+    <li>
+      <strong>App updates.</strong> If you turn on automatic checks (off until you do), Addonium
+      fetches <code>https://addonium.app/updates/latest.json</code> at most once a day. You can
+      also check by hand. When you choose to install an update, it is downloaded from GitHub.
+    </li>
+    <li>
+      <strong>News.</strong> When you open the News pane, Addonium fetches the news feeds shown
+      there, from the sites credited next to each item.
+    </li>
+  </ul>
+  <p>
+    The launcher works with Battle.net and the Blizzard Agent running on your own computer. That
+    conversation stays on your machine. Addonium never sees your Battle.net login. Battle.net itself
+    is Blizzard's software, covered by Blizzard's own privacy policy.
+  </p>
+
+  <h3>What it reads and changes on your computer</h3>
+  <ul>
+    <li>
+      <strong>Your World of Warcraft installs</strong>, when you set Addonium up or add an install:
+      it reads the game's version information and your addons folder. It never modifies the game
+      itself.
+    </li>
+    <li>
+      <strong>Your addons</strong>: Addonium changes your addons folder only to install, update,
+      remove or roll back addons, and only when you ask. It never overwrites an addon you've
+      changed yourself without asking first.
+    </li>
+    <li>
+      <strong>Backups</strong>: before changing your addons, it copies your <code>WTF</code>
+      settings folder to a backup on your computer, unless you turn backups off. It restores one
+      only when you ask.
+    </li>
+    <li>
+      <strong>Other addon managers</strong>: only if you ask it to, Addonium reads another
+      manager's list of your addons (for example WowUp's) to import it. It doesn't read that
+      manager's other settings, which may hold your keys, and changes nothing there.
+    </li>
+    <li>
+      <strong>Sync folder</strong>: only if you choose one, Addonium saves a snapshot of its setup
+      there so you can import it on another computer. A snapshot includes your addon choices and
+      settings, and your computer's name and label. It never includes API keys, other secrets or
+      install paths. If you pick a folder that a cloud service syncs (such as iCloud Drive or
+      Dropbox), that service's own terms and privacy policy apply to the copy it stores.
+    </li>
+  </ul>
+
+  <h2>The websites</h2>
+  <p>
+    <code>addonium.app</code> and <code>docs.addonium.app</code> are static websites hosted on
+    GitHub Pages. They use no cookies, no analytics and no tracking. Everything
+    <code>addonium.app</code> loads comes from its own domain.
+  </p>
+  <p>
+    <code>docs.addonium.app</code> currently loads its fonts from Google Fonts, so Google receives
+    the IP address of docs visitors. See
+    <a href="https://policies.google.com/privacy">Google's privacy policy</a>. We're removing this
+    so the docs, too, load nothing from third parties.
+  </p>
+  <p>
+    GitHub, as the host, processes the IP address of every visitor (including the app's update
+    check) to deliver the pages and keep the service secure, and may keep it in its logs. We don't
+    receive those logs. See
+    <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub's privacy statement</a>.
+    App downloads come from GitHub Releases, also covered by GitHub's privacy statement.
+  </p>
+  <p>
+    Links to other sites, such as GitHub or the addon sources, take you to services with their own
+    privacy policies.
+  </p>
+
+  <h2>If you email us</h2>
+  <p>
+    If you write to an <code>addonium.app</code> address, we use your email address and message
+    only to answer you, and keep them only as long as that conversation needs. Our email provider
+    processes the messages on our behalf.
+  </p>
+
+  <h2>Your rights</h2>
+  <p>
+    Because we don't collect data about you, we usually have nothing to show, correct or delete.
+    If you have emailed us, you can ask for a copy of that correspondence or for it to be deleted.
+    You may also complain to a data protection authority. In Greece, that is the
+    <a href="https://www.dpa.gr/">Hellenic Data Protection Authority</a>.
+  </p>
+
+  <h2>Changes</h2>
+  <p>
+    If what Addonium or these websites do changes, this policy changes with it, and the date above
+    is updated. Every past version is in the
+    <a href="https://github.com/addonium-app/website/commits/main/src/pages/privacy.astro">history of this page</a>.
+  </p>
+</Base>
