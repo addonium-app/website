@@ -4,6 +4,8 @@
 // previous deployment live, so installed apps keep their last good manifest.
 // Only a genuine "no release" (404) yields null.
 
+import { PLATFORMS, type Platform } from "./platforms";
+
 export const RELEASES_API =
   "https://api.github.com/repos/addonium-app/addonium/releases/latest";
 
@@ -66,11 +68,26 @@ export function getLatestRelease(): Promise<GitHubRelease | null> {
   return cached;
 }
 
+export interface DownloadFile {
+  name: string;
+  label: string;
+  url: string;
+  size: number;
+  sha256: string | null;
+}
+
+export interface PlatformDownload {
+  platform: Platform;
+  /** The recommended installer, then any alternatives. Never empty. */
+  files: DownloadFile[];
+}
+
 export interface DownloadInfo {
   version: string;
   publishedAt: string;
   releaseUrl: string;
-  dmg: { name: string; url: string; size: number; sha256: string | null };
+  /** Platforms present in the release, in PLATFORMS order. Never empty. */
+  platforms: PlatformDownload[];
 }
 
 export function downloadInfo(release: GitHubRelease | null): DownloadInfo | null {
@@ -78,15 +95,20 @@ export function downloadInfo(release: GitHubRelease | null): DownloadInfo | null
   const version = parseVersion(release.tag_name);
   if (!version) return null;
 
-  const dmgs = release.assets.filter((a) => a.name.endsWith(".dmg"));
-  const dmg = dmgs.length === 1 ? dmgs[0] : dmgs.find((a) => a.name.includes("aarch64"));
-  if (!dmg) return null;
+  const platforms: PlatformDownload[] = [];
+  for (const platform of PLATFORMS) {
+    const files: DownloadFile[] = [];
+    for (const kind of platform.installers) {
+      // Two assets of one kind is ambiguous: offer neither rather than guess.
+      const matches = release.assets.filter((a) => kind.pattern.test(a.name));
+      if (matches.length !== 1) continue;
+      const [a] = matches;
+      const sha256 = a.digest?.startsWith("sha256:") ? a.digest.slice("sha256:".length) : null;
+      files.push({ name: a.name, label: kind.label, url: a.browser_download_url, size: a.size, sha256 });
+    }
+    if (files.length > 0) platforms.push({ platform, files });
+  }
+  if (platforms.length === 0) return null;
 
-  const sha256 = dmg.digest?.startsWith("sha256:") ? dmg.digest.slice("sha256:".length) : null;
-  return {
-    version,
-    publishedAt: release.published_at,
-    releaseUrl: release.html_url,
-    dmg: { name: dmg.name, url: dmg.browser_download_url, size: dmg.size, sha256 },
-  };
+  return { version, publishedAt: release.published_at, releaseUrl: release.html_url, platforms };
 }
