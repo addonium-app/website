@@ -3,7 +3,7 @@ import Base from "../layouts/Base.astro";
 import { downloadInfo, getLatestRelease } from "../lib/release";
 
 const latest = downloadInfo(await getLatestRelease());
-const size = latest ? `${(latest.dmg.size / 1_000_000).toFixed(1)} MB` : "";
+const mb = (bytes: number) => `${(bytes / 1_000_000).toFixed(1)} MB`;
 const date = latest
   ? new Date(latest.publishedAt).toLocaleDateString("en-GB", {
       day: "numeric",
@@ -20,36 +20,42 @@ const date = latest
   {
     latest ? (
       <>
-        <div class="card">
-          <p>
-            <strong>Version {latest.version}</strong>, released {date}
-          </p>
-          <p>
-            <a class="button" href={latest.dmg.url}>
-              Download for Mac (Apple Silicon)
-            </a>
-          </p>
-          <p>
-            {latest.dmg.name} · {size}
-          </p>
-          {latest.dmg.sha256 && (
-            <p>
-              SHA-256: <code>{latest.dmg.sha256}</code>
-            </p>
-          )}
-          <p>
-            <a href={latest.releaseUrl}>Release notes and all files</a>
-          </p>
-        </div>
-        <h2>Installing</h2>
-        <ol>
-          <li>Open the downloaded <code>.dmg</code>.</li>
-          <li>Drag Addonium into your Applications folder.</li>
-          <li>
-            Open it from Applications. The app is signed and notarized by Apple, so macOS opens it
-            without warnings.
-          </li>
-        </ol>
+        <p>
+          <strong>Version {latest.version}</strong>, released {date}.{" "}
+          <a href={latest.releaseUrl}>Release notes and all files</a>
+        </p>
+        {latest.platforms.map(({ platform, files }) => (
+          <div class="card" id={platform.os}>
+            <h2>
+              {platform.name} <small>({platform.arch})</small>
+            </h2>
+            {files.map((file, i) => (
+              <p>
+                <a class={i === 0 ? "button" : undefined} href={file.url}>
+                  {i === 0 ? `Download for ${platform.name}` : file.label}
+                </a>{" "}
+                {file.name} · {mb(file.size)}
+                {file.sha256 && (
+                  <>
+                    <br />
+                    SHA-256: <code>{file.sha256}</code>
+                  </>
+                )}
+              </p>
+            ))}
+          </div>
+        ))}
+        {latest.platforms.some(({ platform }) => platform.os === "macos") && (
+          <h2>Installing on macOS</h2>
+          <ol>
+            <li>Open the downloaded <code>.dmg</code>.</li>
+            <li>Drag Addonium into your Applications folder.</li>
+            <li>
+              Open it from Applications. The app is signed and notarized by Apple, so macOS opens it
+              without warnings.
+            </li>
+          </ol>
+        )}
       </>
     ) : (
       <div class="card">

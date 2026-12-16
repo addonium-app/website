@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { downloadInfo, fetchLatestRelease, parseVersion, type GitHubRelease } from "./release";
-import { buildManifest, isTauriSignature, PLATFORM } from "./manifest";
+import { buildManifest, isTauriSignature } from "./manifest";
 import { securityTxt } from "./security-txt";
 
 // Synthetic fixtures only; tests never call the live GitHub API.
@@ -8,9 +8,11 @@ const SIG = Buffer.from(
   "untrusted comment: signature from tauri secret key\nRUQ0ZXN0c2lnbmF0dXJl\ntrusted comment: timestamp:1765800000\tfile:Addonium.app.tar.gz\nZmFrZQ==\n",
 ).toString("base64");
 
+const DL = "https://github.com/addonium-app/addonium/releases/download/v0.1.0";
+
 const asset = (name: string, extra: Partial<{ size: number; digest: string }> = {}) => ({
   name,
-  browser_download_url: `https://github.com/addonium-app/addonium/releases/download/v0.1.0/${name}`,
+  browser_download_url: `${DL}/${name}`,
   size: extra.size ?? 1234,
   digest: extra.digest ?? null,
 });
@@ -25,11 +27,29 @@ const release = (over: Partial<GitHubRelease> = {}): GitHubRelease => ({
   prerelease: false,
   assets: [
     asset("Addonium_0.1.0_aarch64.dmg", { size: 15_000_000, digest: "sha256:abc123" }),
-    asset("Addonium_aarch64.app.tar.gz"),
-    asset("Addonium_aarch64.app.tar.gz.sig"),
+    asset("Addonium_0.1.0_aarch64.app.tar.gz"),
+    asset("Addonium_0.1.0_aarch64.app.tar.gz.sig"),
   ],
   ...over,
 });
+
+// The asset names the main repo's release scripts produce (macOS), and Tauri 2's
+// defaults for the Windows and Linux ports (assumed until they land, see #19).
+const MAC = ["Addonium_0.1.0_aarch64.dmg", "Addonium_0.1.0_aarch64.app.tar.gz", "Addonium_0.1.0_aarch64.app.tar.gz.sig"];
+const WINDOWS = [
+  "Addonium_0.1.0_x64-setup.exe",
+  "Addonium_0.1.0_x64-setup.exe.sig",
+  "Addonium_0.1.0_x64_en-US.msi",
+  "Addonium_0.1.0_x64_en-US.msi.sig",
+];
+const LINUX = [
+  "Addonium_0.1.0_amd64.AppImage",
+  "Addonium_0.1.0_amd64.AppImage.sig",
+  "Addonium_0.1.0_amd64.deb",
+  "Addonium-0.1.0-1.x86_64.rpm",
+];
+const withAssets = (...names: string[]) => release({ assets: names.map((n) => asset(n)) });
+const without = (names: string[], drop: string) => names.filter((n) => n !== drop);
 
 const sigFetcher = (text = SIG) => vi.fn(async () => text);
 
@@ -65,10 +85,32 @@ describe("downloadInfo", () => {
   it("extracts version, dmg and sha256", () => {
     const d = downloadInfo(release());
     expect(d?.version).toBe("0.1.0");
-    expect(d?.dmg.name).toBe("Addonium_0.1.0_aarch64.dmg");
-    expect(d?.dmg.sha256).toBe("abc123");
+    expect(d?.platforms.map((p) => p.platform.key)).toEqual(["darwin-aarch64"]);
+    expect(d?.platforms[0]?.files).toEqual([
+      {
+        name: "Addonium_0.1.0_aarch64.dmg",
+        label: "Disk image",
+        url: `${DL}/Addonium_0.1.0_aarch64.dmg`,
+        size: 15_000_000,
+        sha256: "abc123",
+      },
+    ]);
   });
-  it("is null without a release or a dmg", () => {
+  it("lists every platform in the release, recommended installer first", () => {
+    const d = downloadInfo(withAssets(...LINUX, ...MAC, ...WINDOWS));
+    expect(d?.platforms.map((p) => [p.platform.key, p.files.map((f) => f.name)])).toEqual([
+      ["darwin-aarch64", ["Addonium_0.1.0_aarch64.dmg"]],
+      ["windows-x86_64", ["Addonium_0.1.0_x64-setup.exe", "Addonium_0.1.0_x64_en-US.msi"]],
+      [
+        "linux-x86_64",
+        ["Addonium_0.1.0_amd64.AppImage", "Addonium_0.1.0_amd64.deb", "Addonium-0.1.0-1.x86_64.rpm"],
+      ],
+    ]);
+  });
+  it("never offers an Intel Mac dmg as the Apple Silicon download", () => {
+    expect(downloadInfo(withAssets("Addonium_0.1.0_x64.dmg"))).toBeNull();
+  });
+  it("is null without a release or an installer", () => {
     expect(downloadInfo(null)).toBeNull();
     expect(downloadInfo(release({ assets: [] }))).toBeNull();
   });
@@ -83,28 +125,41 @@ describe("buildManifest", () => {
       notes: "First release.",
       pub_date: "2026-12-20T10:00:00Z",
       platforms: {
-        [PLATFORM]: {
-          signature: SIG,
-          url: "https://github.com/addonium-app/addonium/releases/download/v0.1.0/Addonium_aarch64.app.tar.gz",
-        },
+        "darwin-aarch64": { signature: SIG, url: `${DL}/Addonium_0.1.0_aarch64.app.tar.gz` },
       },
     });
-    expect(getText).toHaveBeenCalledWith(
-      "https://github.com/addonium-app/addonium/releases/download/v0.1.0/Addonium_aarch64.app.tar.gz.sig",
-    );
+    expect(getText).toHaveBeenCalledWith(`${DL}/Addonium_0.1.0_aarch64.app.tar.gz.sig`);
+  });
+
+  it("lists every platform in the release", async () => {
+    const m = await buildManifest(withAssets(...MAC, ...WINDOWS, ...LINUX), sigFetcher());
+    expect(m?.platforms).toEqual({
+      "darwin-aarch64": { signature: SIG, url: `${DL}/Addonium_0.1.0_aarch64.app.tar.gz` },
+      "windows-x86_64": { signature: SIG, url: `${DL}/Addonium_0.1.0_x64-setup.exe` },
+      "linux-x86_64": { signature: SIG, url: `${DL}/Addonium_0.1.0_amd64.AppImage` },
+    });
+  });
+
+  it("leaves out a platform the release doesn't include", async () => {
+    const m = await buildManifest(withAssets(...MAC, ...LINUX), sigFetcher());
+    expect(Object.keys(m?.platforms ?? {})).toEqual(["darwin-aarch64", "linux-x86_64"]);
   });
 
   it("is absent when there is no release", async () => {
     expect(await buildManifest(null, sigFetcher())).toBeNull();
   });
 
-  it("is absent when the .sig asset is missing", async () => {
-    const r = release({ assets: [asset("Addonium_aarch64.app.tar.gz")] });
+  it("is absent when any platform's .sig is missing", async () => {
+    const r = withAssets(...MAC, ...without(WINDOWS, "Addonium_0.1.0_x64-setup.exe.sig"));
     expect(await buildManifest(r, sigFetcher())).toBeNull();
   });
 
-  it("is absent when the bundle is missing", async () => {
-    const r = release({ assets: [asset("Addonium_0.1.0_aarch64.dmg")] });
+  it("is absent when there is no updater bundle", async () => {
+    expect(await buildManifest(withAssets("Addonium_0.1.0_aarch64.dmg"), sigFetcher())).toBeNull();
+  });
+
+  it("is absent when one platform has two bundles", async () => {
+    const r = withAssets(...MAC, "Addonium_0.1.1_aarch64.app.tar.gz", "Addonium_0.1.1_aarch64.app.tar.gz.sig");
     expect(await buildManifest(r, sigFetcher())).toBeNull();
   });
 
@@ -112,8 +167,24 @@ describe("buildManifest", () => {
     expect(await buildManifest(release({ tag_name: "nightly" }), sigFetcher())).toBeNull();
   });
 
-  it("is absent when the signature is malformed", async () => {
-    expect(await buildManifest(release(), sigFetcher("<html>not a signature</html>"))).toBeNull();
+  it("is absent when any signature is malformed", async () => {
+    const getText = vi.fn(async (url: string) =>
+      url.endsWith("_amd64.AppImage.sig") ? "<html>not a signature</html>" : SIG,
+    );
+    expect(await buildManifest(withAssets(...MAC, ...LINUX), getText)).toBeNull();
+  });
+
+  // A renamed or new bundle must not silently drop a platform from updates.
+  it("fails the build on a signature no platform recognises", async () => {
+    const r = withAssets(...MAC, "Addonium_0.1.0_arm64-setup.exe", "Addonium_0.1.0_arm64-setup.exe.sig");
+    await expect(buildManifest(r, sigFetcher())).rejects.toThrow(
+      "Addonium_0.1.0_arm64-setup.exe.sig",
+    );
+  });
+
+  it("never publishes an Intel Mac bundle as darwin-aarch64", async () => {
+    const r = withAssets("Addonium_0.1.0_x64.app.tar.gz", "Addonium_0.1.0_x64.app.tar.gz.sig");
+    await expect(buildManifest(r, sigFetcher())).rejects.toThrow("x64.app.tar.gz.sig");
   });
 
   it("propagates fetch errors (build fails, old deployment stays)", async () => {
