@@ -1,79 +1,753 @@
 ---
+import ElementTile from "../components/ElementTile.astro";
 import Base from "../layouts/Base.astro";
 import { downloadInfo, getLatestRelease } from "../lib/release";
 
 const latest = downloadInfo(await getLatestRelease());
+
+const sources = [
+  { number: 1, symbol: "Cf", name: "CurseForge", class: "t1" },
+  { number: 2, symbol: "Wa", name: "Wago Addons", class: "t2" },
+  { number: 3, symbol: "Wi", name: "WoWInterface", class: "t3" },
+  { number: 4, symbol: "Gh", name: "GitHub", class: "t4" },
+];
+
+const features = [
+  {
+    symbol: "So",
+    title: "Every source, your order",
+    text: "Connect the sources you use and rank them. When an addon is on several, Addonium picks your favourite one that can deliver it.",
+  },
+  {
+    symbol: "Ad",
+    title: "Adopts what you have",
+    text: "Finds your WoW installs and existing addons, matches them to their sources, and asks before taking anything over.",
+  },
+  {
+    symbol: "Up",
+    title: "Updates you can undo",
+    text: "Atomic installs, one-click rollback, and a backup of your WTF settings before every batch of updates.",
+  },
+  {
+    symbol: "La",
+    title: "A launcher that cooperates",
+    text: "Launches each game version through Battle.net, shows patch status, and helps when the Blizzard Agent stops responding.",
+  },
+  {
+    symbol: "Nw",
+    title: "News for your versions",
+    text: "Properly attributed news from WoW sources, filtered to the game versions you actually play.",
+  },
+  {
+    symbol: "Mv",
+    title: "Moves with you",
+    text: "Export a snapshot to a folder you choose, then import it on your next machine.",
+  },
+];
+
+const principles = [
+  {
+    icon: "key",
+    title: "Your keys, your calls",
+    text: "You use your own API keys, kept in your system keychain. Requests go straight from the app to each source. There is no Addonium server.",
+  },
+  {
+    icon: "eye",
+    title: "No telemetry",
+    text: "Nothing is sent anywhere except what your actions need. Update checks are opt-in, and updates install only when you say so.",
+  },
+  {
+    icon: "shield",
+    title: "Hands off the game",
+    text: "Addonium never modifies game files and never sees your Battle.net login.",
+  },
+  {
+    icon: "heart",
+    title: "Respect for authors",
+    text: "If an author turns off third-party distribution on a site, Addonium never downloads their addon from there.",
+  },
+];
+
+const platforms = [
+  {
+    number: 1,
+    symbol: "Ma",
+    name: "macOS",
+    detail: "Apple Silicon",
+    status: latest ? "Available" : "In development",
+    live: true,
+  },
+  { number: 2, symbol: "Wn", name: "Windows", detail: "64-bit", status: "Planned", live: false },
+  { number: 3, symbol: "Lx", name: "Linux", detail: "x86-64", status: "Planned", live: false },
+];
 ---
 
 <Base
+  landing
   title="Addonium"
-  description="One World of Warcraft addon manager for CurseForge, Wago Addons, WoWInterface and GitHub Releases, with a launcher that works with Battle.net. Built for Apple Silicon Macs."
+  description="One World of Warcraft addon manager for CurseForge, Wago Addons, WoWInterface and GitHub Releases, with a launcher that works with Battle.net. Free and open source, Mac first."
 >
-  <h1>All your WoW addons, one app.</h1>
-  <p class="lead">
-    Addonium manages addons from CurseForge, Wago Addons, WoWInterface and GitHub Releases in a
-    single Mac app, and launches the game through Battle.net instead of around it.
-  </p>
-
-  {
-    latest ? (
-      <p>
-        <a class="button" href="/download/">Download Addonium {latest.version}</a>
-      </p>
-    ) : (
-      <div class="card">
-        <strong>Early development.</strong> There's nothing to download yet. Follow progress on the{" "}
-        <a href="https://github.com/addonium-app/addonium/milestones">roadmap</a>.
+  <section class="hero">
+    <div class="hero-bg" aria-hidden="true"></div>
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">
+          <span class="pill">{latest ? `New · v${latest.version}` : "In development"}</span>
+          World of Warcraft addon manager
+        </p>
+        <h1>Every addon source.<br /><span class="accent">One app.</span></h1>
+        <p class="hero-lead">
+          Addonium brings CurseForge, Wago Addons, WoWInterface and GitHub Releases together in one
+          app. It adopts the addons you already have, updates them safely, and launches the game
+          through Battle.net instead of around it.
+        </p>
+        <div class="cta">
+          {
+            latest ? (
+              <a class="button big" href="/download/">
+                Download for macOS
+              </a>
+            ) : (
+              <a class="button big" href="https://github.com/addonium-app/addonium">
+                Follow development
+              </a>
+            )
+          }
+          <a class="button ghost big" href="https://docs.addonium.app">Read the docs</a>
+        </div>
+        <p class="fineprint">
+          Free and open source · Apple Silicon Macs first · Windows and Linux planned
+        </p>
       </div>
-    )
+
+      <div class="stage" aria-hidden="true">
+        <svg class="links" viewBox="0 0 100 100" preserveAspectRatio="none">
+          <path d="M20 20 L50 50"></path>
+          <path d="M80 17 L50 50"></path>
+          <path d="M18 82 L50 50"></path>
+          <path d="M82 80 L50 50"></path>
+        </svg>
+        <div class="halo"></div>
+        <img class="mark" src="/brand/mark.svg" alt="" width="240" height="240" />
+        {sources.map((s) => <ElementTile {...s} class={`float ${s.class}`} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="showcase wrap">
+    <figure class="tilt">
+      <img
+        src="/screenshots/addons-1200.png"
+        srcset="/screenshots/addons-1200.png 1200w, /screenshots/addons-2424.png 2424w"
+        sizes="(min-width: 64rem) 62rem, 100vw"
+        width="2424"
+        height="1558"
+        alt="The Addonium window: the Addons pane lists 18 addons for one game version, each with its version, update dates and source (CurseForge or Wago), with 4 updates available."
+      />
+      <figcaption>A development build of Addonium 0.1.0.</figcaption>
+    </figure>
+  </section>
+
+  <section id="features" class="wrap section">
+    <header class="section-head reveal">
+      <p class="kicker">Features</p>
+      <h2>Everything an addon manager should do. Nothing it shouldn't.</h2>
+      <p class="muted">
+        {
+          latest
+            ? "One app instead of a manager per site, and it stays out of your way."
+            : "Addonium is in active development. Here is what version 1 is built to do."
+        }
+      </p>
+    </header>
+    <ol class="features">
+      {
+        features.map((f, i) => (
+          <li class="feature reveal">
+            <div class="feature-tile" aria-hidden="true">
+              <span class="n">{String(i + 1).padStart(2, "0")}</span>
+              <span class="s">{f.symbol}</span>
+            </div>
+            <h3>{f.title}</h3>
+            <p>{f.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section id="principles" class="principles">
+    <div class="wrap section">
+      <header class="section-head reveal">
+        <p class="kicker">Principles</p>
+        <h2>Your addons, your keys, your machine.</h2>
+        <p>
+          No accounts, no servers, no tracking. Addonium is a tool you own, not a service you rent.
+        </p>
+      </header>
+      <ul class="principle-list">
+        {
+          principles.map((p) => (
+            <li class="principle reveal">
+              <svg viewBox="0 0 24 24" aria-hidden="true" class="icon">
+                {p.icon === "key" && (
+                  <path d="M14.5 3a6.5 6.5 0 0 0-6.2 8.4L3 16.7V21h4.3v-2.2h2.2v-2.2h2.2l1.3-1.3A6.5 6.5 0 1 0 14.5 3Zm2 6.2a1.7 1.7 0 1 1 0-3.4 1.7 1.7 0 0 1 0 3.4Z" />
+                )}
+                {p.icon === "eye" && (
+                  <path d="M3 3l18 18M10.6 5.1A9.8 9.8 0 0 1 12 5c5 0 9 4.5 10 7a12.6 12.6 0 0 1-2.9 4.1M6.2 6.6C4.1 8 2.6 10.2 2 12c1 2.5 5 7 10 7 1.9 0 3.6-.6 5.1-1.5M9.9 9.9a3 3 0 0 0 4.2 4.2" />
+                )}
+                {p.icon === "shield" && (
+                  <path d="M12 3l8 3v6c0 4.6-3.4 8.3-8 9-4.6-.7-8-4.4-8-9V6l8-3Zm-3.5 9 2.5 2.5 4.5-5" />
+                )}
+                {p.icon === "heart" && (
+                  <path d="M12 20s-7.5-4.6-9.2-9.3C1.7 7.6 3.8 4.5 7 4.5c2 0 3.5 1.1 5 3 1.5-1.9 3-3 5-3 3.2 0 5.3 3.1 4.2 6.2C19.5 15.4 12 20 12 20Z" />
+                )}
+              </svg>
+              <h3>{p.title}</h3>
+              <p>{p.text}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="wrap section">
+    <header class="section-head reveal">
+      <p class="kicker">Platforms</p>
+      <h2>Mac first. Windows and Linux next.</h2>
+      <p class="muted">
+        Addonium is built with Rust and Tauri, and keeps platform-specific code behind clear
+        boundaries so it can follow you to other systems. The ports are on the{" "}
+        <a href="https://github.com/addonium-app/addonium/milestones">roadmap</a>.
+      </p>
+    </header>
+    <ul class="platform-list">
+      {
+        platforms.map((p) => (
+          <li class:list={["platform reveal", { live: p.live }]}>
+            <span class="n" aria-hidden="true">
+              {p.number}
+            </span>
+            <span class="s" aria-hidden="true">
+              {p.symbol}
+            </span>
+            <span class="name">{p.name}</span>
+            <span class="detail">{p.detail}</span>
+            <span class="status">{p.status}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="wrap section closing-wrap">
+    <div class="closing reveal">
+      <img src="/brand/mark-compact.svg" alt="" width="88" height="88" class="closing-mark" />
+      <h2>The next element in your addon setup.</h2>
+      <p>
+        Free, open source and Apache-2.0 licensed. Read the code, file an issue, or help build it.
+      </p>
+      <div class="cta center">
+        {
+          latest ? (
+            <a class="button big" href="/download/">
+              Download Addonium
+            </a>
+          ) : (
+            <a class="button big" href="https://github.com/addonium-app/addonium">
+              Star on GitHub
+            </a>
+          )
+        }
+        <a class="button ghost big" href="https://docs.addonium.app/integrators/">
+          For addon authors
+        </a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* ---------- Hero ---------- */
+  .hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: var(--night);
+    color: var(--night-fg);
+    padding: clamp(7rem, 12vw, 9rem) 0 clamp(9rem, 16vw, 13rem);
+  }
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(40rem 30rem at 78% 30%, rgb(90 72 224 / 0.45), transparent 70%),
+      radial-gradient(28rem 20rem at 12% 90%, rgb(245 165 36 / 0.12), transparent 70%),
+      radial-gradient(50rem 40rem at 50% 120%, rgb(90 72 224 / 0.25), transparent 70%);
+    background-size: 120% 120%;
+    animation: drift 18s ease-in-out infinite alternate;
+  }
+  /* Periodic-table grid, fading out from the centre. */
+  .hero-bg::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--night-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--night-line) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(ellipse 70% 60% at 60% 40%, #000 20%, transparent 75%);
+  }
+  @keyframes drift {
+    to {
+      background-position: 100% 60%;
+    }
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    align-items: center;
+    gap: clamp(2rem, 5vw, 4rem);
+  }
+  .eyebrow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0 0 1.25rem;
+    color: var(--night-muted);
+    font-weight: 550;
+    font-size: 0.95rem;
+  }
+  .pill {
+    padding: 0.2rem 0.7rem;
+    border-radius: 999px;
+    background: rgb(245 165 36 / 0.14);
+    border: 1px solid rgb(245 165 36 / 0.35);
+    color: var(--amber);
+    font-weight: 650;
+    font-size: 0.82rem;
+  }
+  .hero h1 {
+    font-size: clamp(2.8rem, 7vw, 5rem);
+    margin: 0;
+  }
+  .accent {
+    background: linear-gradient(100deg, #b4abff, var(--violet-light) 40%, var(--amber));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .hero-lead {
+    font-size: clamp(1.05rem, 1.6vw, 1.2rem);
+    color: var(--night-muted);
+    max-width: 34rem;
+    margin: 1.5rem 0 2rem;
+  }
+  .cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .cta.center {
+    justify-content: center;
+  }
+  .button.big {
+    padding: 0.95rem 1.6rem;
+    font-size: 1.02rem;
+  }
+  .hero .button:not(.ghost) {
+    background: var(--violet);
+    color: #fff;
+  }
+  .hero .button.ghost {
+    color: var(--night-fg);
+    border-color: rgb(255 255 255 / 0.25);
+  }
+  .fineprint {
+    margin: 1.5rem 0 0;
+    font-size: 0.86rem;
+    color: var(--night-muted);
   }
 
-  <h2>What it will do</h2>
-  <ul>
-    <li><strong>All your sources in one place</strong>, in the order you prefer.</li>
-    <li>
-      <strong>Adopts what you already have:</strong> finds your installs and existing addons, matches
-      them to their sources and asks before taking over.
-    </li>
-    <li>
-      <strong>Safe updates:</strong> atomic installs, one-click rollback, and a backup of your
-      <code>WTF</code> settings before every update batch.
-    </li>
-    <li>
-      <strong>Launcher:</strong> launches each game version through Battle.net, shows patch status,
-      and helps when the Blizzard Agent stops responding.
-    </li>
-    <li><strong>News</strong> from WoW sources, filtered per game version.</li>
-    <li>
-      <strong>Moving computers:</strong> export a snapshot to a folder you choose and import it on
-      another Mac.
-    </li>
-  </ul>
+  /* The stage: the (static) Addonium mark, with the four sources drifting around it. */
+  .stage {
+    position: relative;
+    width: min(100%, 31rem);
+    aspect-ratio: 1;
+    justify-self: center;
+  }
+  .links {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .links path {
+    fill: none;
+    stroke: rgb(143 130 245 / 0.55);
+    stroke-width: 1.5px;
+    stroke-dasharray: 4 7;
+    vector-effect: non-scaling-stroke;
+    animation: flow 1.6s linear infinite;
+  }
+  @keyframes flow {
+    to {
+      stroke-dashoffset: -11;
+    }
+  }
+  .halo {
+    position: absolute;
+    inset: 28%;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgb(90 72 224 / 0.55), transparent 70%);
+    filter: blur(20px);
+    animation: breathe 6s ease-in-out infinite;
+  }
+  @keyframes breathe {
+    50% {
+      transform: scale(1.12);
+      opacity: 0.75;
+    }
+  }
+  .mark {
+    position: absolute;
+    width: 42%;
+    height: auto;
+    left: 29%;
+    top: 29%;
+    filter: drop-shadow(0 30px 50px rgb(0 0 0 / 0.5));
+  }
+  .stage :global(.tile) {
+    position: absolute;
+    --size: clamp(5.5rem, 11vw, 7.25rem);
+  }
+  .stage :global(.t1) {
+    left: 2%;
+    top: 4%;
+    --delay: 0s;
+  }
+  .stage :global(.t2) {
+    right: 0;
+    top: 0;
+    --delay: -2.5s;
+  }
+  .stage :global(.t3) {
+    left: 0;
+    bottom: 2%;
+    --delay: -4s;
+  }
+  .stage :global(.t4) {
+    right: 3%;
+    bottom: 5%;
+    --delay: -1.2s;
+  }
+  .stage :global(.float) {
+    animation: float 7s ease-in-out infinite;
+    animation-delay: var(--delay);
+  }
+  @keyframes float {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0);
+    }
+    50% {
+      transform: translate3d(0, -10px, 0);
+    }
+  }
 
-  <h2>Principles</h2>
-  <ul>
-    <li>
-      <strong>Your keys, your calls.</strong> You use your own API keys, stored only in the macOS Keychain.
-      Requests go straight from the app to each source. There is no Addonium server.
-    </li>
-    <li>
-      <strong>No telemetry.</strong> Nothing is sent anywhere except what your actions need, plus an
-      optional daily update check you choose during setup. Updates install only when you say so.
-    </li>
-    <li>
-      <strong>Hands off the game.</strong> Addonium never modifies game files and never sees your
-      Battle.net login.
-    </li>
-    <li>
-      <strong>Respect for authors.</strong> If an author turns off third-party distribution on a site,
-      Addonium never downloads the addon from there.
-    </li>
-  </ul>
+  /* ---------- Showcase ---------- */
+  .showcase {
+    position: relative;
+    margin-top: clamp(-12rem, -14vw, -6rem);
+    max-width: 66rem;
+    perspective: 1600px;
+  }
+  /* The screenshot carries its own macOS window shadow on a transparent background. */
+  .showcase figure {
+    margin: 0;
+  }
+  .showcase img {
+    width: 100%;
+    height: auto;
+  }
+  .showcase figcaption {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.85rem;
+    /* Overlaps the transparent shadow margin at the bottom of the capture. */
+    margin-top: -4.5%;
+  }
 
-  <h2>Learn more</h2>
-  <ul>
-    <li><a href="https://docs.addonium.app/users/">Player guide</a></li>
-    <li><a href="https://docs.addonium.app/integrators/">For addon authors</a></li>
-    <li><a href="https://github.com/addonium-app/addonium">Source code on GitHub</a> (Apache-2.0)</li>
-  </ul>
-</Base>
+  /* ---------- Sections ---------- */
+  .section {
+    padding-block: clamp(4.5rem, 10vw, 7.5rem);
+  }
+  .section-head {
+    max-width: 44rem;
+    margin: 0 auto clamp(2.5rem, 5vw, 3.5rem);
+    text-align: center;
+  }
+  .section-head h2 {
+    font-size: clamp(2rem, 4.5vw, 3rem);
+    margin: 0.4rem 0 1rem;
+  }
+  .section-head p {
+    font-size: 1.08rem;
+    margin: 0;
+  }
+  .section-head .kicker {
+    font-family: var(--display);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    font-size: 0.8rem;
+    color: var(--accent);
+  }
+
+  /* Features as element cards */
+  .features {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+    gap: 1.25rem;
+  }
+  .feature {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.6rem;
+    box-shadow: var(--shadow);
+    transition:
+      transform 0.25s ease,
+      border-color 0.25s ease;
+  }
+  .feature:hover {
+    transform: translateY(-4px);
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  }
+  .feature-tile {
+    width: 3.6rem;
+    height: 3.6rem;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+    border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+    display: grid;
+    padding: 0.3rem 0.4rem;
+    grid-template-rows: auto 1fr;
+    margin-bottom: 1.1rem;
+  }
+  .feature-tile .n,
+  .platform .n {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 0.62rem;
+    color: var(--amber);
+    line-height: 1;
+  }
+  .feature-tile .s {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 1.45rem;
+    color: var(--accent);
+    line-height: 1;
+    align-self: center;
+    justify-self: center;
+  }
+  .feature h3 {
+    font-size: 1.2rem;
+    margin: 0 0 0.5rem;
+  }
+  .feature p {
+    margin: 0;
+    color: var(--muted);
+  }
+
+  /* Principles band (always dark) */
+  .principles {
+    background: var(--night);
+    color: var(--night-fg);
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .principles::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(40rem 26rem at 85% 0%, rgb(90 72 224 / 0.35), transparent 70%);
+  }
+  .principles .section-head p:not(.kicker) {
+    color: var(--night-muted);
+  }
+  .principles .section-head .kicker {
+    color: var(--violet-light);
+  }
+  .principle-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: 2.5rem 2rem;
+  }
+  .icon {
+    width: 2.6rem;
+    height: 2.6rem;
+    padding: 0.55rem;
+    border-radius: 12px;
+    background: rgb(143 130 245 / 0.14);
+    border: 1px solid rgb(143 130 245 / 0.3);
+    fill: none;
+    stroke: var(--violet-light);
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    margin-bottom: 1rem;
+  }
+  .principle h3 {
+    font-size: 1.15rem;
+    margin: 0 0 0.4rem;
+  }
+  .principle p {
+    margin: 0;
+    color: var(--night-muted);
+  }
+
+  /* Platforms as element tiles */
+  .platform-list {
+    list-style: none;
+    margin: 0 auto;
+    padding: 0;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+  }
+  .platform {
+    width: 12rem;
+    aspect-ratio: 1;
+    border-radius: 22px;
+    padding: 1.1rem;
+    display: grid;
+    grid-template-rows: auto 1fr auto auto auto;
+    border: 1.5px dashed var(--border);
+    color: var(--muted);
+  }
+  .platform.live {
+    border: 1.5px solid transparent;
+    background:
+      linear-gradient(var(--surface), var(--surface)) padding-box,
+      linear-gradient(140deg, var(--violet-light), var(--amber)) border-box;
+    color: var(--fg);
+    box-shadow: var(--shadow);
+  }
+  .platform .n {
+    font-size: 0.85rem;
+  }
+  .platform .s {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 3rem;
+    line-height: 1;
+    align-self: center;
+  }
+  .platform .name {
+    font-weight: 650;
+  }
+  .platform .detail {
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .platform .status {
+    margin-top: 0.5rem;
+    justify-self: start;
+    font-size: 0.75rem;
+    font-weight: 650;
+    padding: 0.1rem 0.55rem;
+    border-radius: 999px;
+    background: var(--surface-2);
+  }
+  .platform.live .status {
+    background: color-mix(in srgb, var(--accent) 16%, transparent);
+    color: var(--accent);
+  }
+
+  /* Closing call to action */
+  .closing-wrap {
+    padding-top: 0;
+  }
+  .closing {
+    text-align: center;
+    border-radius: 28px;
+    padding: clamp(3rem, 7vw, 5rem) clamp(1.5rem, 5vw, 4rem);
+    background:
+      radial-gradient(
+        30rem 18rem at 50% 0%,
+        color-mix(in srgb, var(--accent) 18%, transparent),
+        transparent 70%
+      ),
+      var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+  .closing-mark {
+    margin: 0 auto 1.5rem;
+  }
+  .closing h2 {
+    font-size: clamp(1.9rem, 4vw, 2.75rem);
+    margin: 0 0 0.75rem;
+  }
+  .closing p {
+    color: var(--muted);
+    font-size: 1.08rem;
+    margin: 0 auto 2rem;
+    max-width: 34rem;
+  }
+
+  @media (max-width: 56rem) {
+    .hero-grid {
+      grid-template-columns: 1fr;
+    }
+    .stage {
+      width: min(100%, 24rem);
+      order: -1;
+      margin-bottom: 1rem;
+    }
+  }
+
+  /* Scroll-driven entrances: progressive enhancement, CSS only. Browsers without
+     scroll timelines, and anyone who prefers reduced motion, get static content. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .reveal {
+        animation: rise linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 60%;
+      }
+      .tilt {
+        animation: untilt linear both;
+        animation-timeline: view();
+        animation-range: entry 10% cover 40%;
+        transform-origin: 50% 0;
+      }
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(28px);
+    }
+  }
+  @keyframes untilt {
+    from {
+      transform: rotateX(16deg) scale(0.94);
+    }
+  }
+</style>

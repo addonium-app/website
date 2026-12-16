@@ -1,11 +1,16 @@
 ---
+import "../styles/global.css";
+
 interface Props {
   title: string;
   description: string;
+  /** Full-bleed page (the landing page) with the header over a dark hero. */
+  landing?: boolean;
 }
-const { title, description } = Astro.props;
+const { title, description, landing = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const fullTitle = title === "Addonium" ? title : `${title} · Addonium`;
+const ogImage = new URL("/og.png", Astro.site);
 ---
 
 <!doctype html>
@@ -14,147 +19,94 @@ const fullTitle = title === "Addonium" ? title : `${title} · Addonium`;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#17162B" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href="/fonts/SpaceGrotesk-Bold.ttf" as="font" type="font/ttf" crossorigin />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Addonium" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Addonium: every WoW addon source, one app." />
+    <meta name="twitter:card" content="summary_large_image" />
   </head>
-  <body>
+  <body class:list={{ landing }}>
+    <a class="skip" href="#content">Skip to content</a>
     <header class="site-header">
-      <nav aria-label="Main">
-        <a class="brand" href="/">Addonium</a>
+      <nav aria-label="Main" class="wrap">
+        <a class="brand" href="/" aria-label="Addonium home">
+          {
+            landing ? (
+              <img src="/brand/lockup-dark.svg" alt="" width="148" height="30" />
+            ) : (
+              <picture>
+                <source srcset="/brand/lockup-dark.svg" media="(prefers-color-scheme: dark)" />
+                <img src="/brand/lockup-light.svg" alt="" width="148" height="30" />
+              </picture>
+            )
+          }
+        </a>
         <ul>
-          <li><a href="/download/">Download</a></li>
+          {
+            landing && (
+              <>
+                <li class="hide-sm">
+                  <a href="#features">Features</a>
+                </li>
+                <li class="hide-sm">
+                  <a href="#principles">Principles</a>
+                </li>
+              </>
+            )
+          }
           <li><a href="https://docs.addonium.app">Docs</a></li>
-          <li><a href="https://github.com/addonium-app/addonium">GitHub</a></li>
+          <li class="hide-sm"><a href="https://github.com/addonium-app/addonium">GitHub</a></li>
+          <li><a class="button small" href="/download/">Download</a></li>
         </ul>
       </nav>
     </header>
 
-    <main>
+    <main id="content" class:list={{ "wrap prose": !landing }}>
       <slot />
     </main>
 
     <footer class="site-footer">
-      <ul>
-        <li><a href="/privacy/">Privacy</a></li>
-        <li><a href="/terms/">Terms</a></li>
-        <li><a href="https://github.com/addonium-app/addonium/security/policy">Security</a></li>
-        <li><a href="https://github.com/addonium-app/addonium/blob/main/LICENSE">Apache-2.0</a></li>
-      </ul>
-      <p class="notice">
+      <div class="wrap footer-grid">
+        <div>
+          <picture>
+            <source srcset="/brand/lockup-dark.svg" media="(prefers-color-scheme: dark)" />
+            <img src="/brand/lockup-light.svg" alt="Addonium" width="123" height="25" />
+          </picture>
+          <p class="muted">One World of Warcraft addon manager for every source.</p>
+        </div>
+        <ul aria-label="Product">
+          <li><a href="/download/">Download</a></li>
+          <li><a href="https://docs.addonium.app/users/">Player guide</a></li>
+          <li><a href="https://docs.addonium.app/integrators/">For addon authors</a></li>
+          <li><a href="https://github.com/addonium-app/addonium/milestones">Roadmap</a></li>
+        </ul>
+        <ul aria-label="Project">
+          <li><a href="https://github.com/addonium-app/addonium">Source code</a></li>
+          <li><a href="https://github.com/addonium-app/addonium/security/policy">Security</a></li>
+          <li><a href="/privacy/">Privacy</a></li>
+          <li><a href="/terms/">Terms</a></li>
+        </ul>
+      </div>
+      <p class="wrap notice">
         Addonium is not affiliated with or endorsed by Blizzard Entertainment, CurseForge/Overwolf,
         Wago or WoWInterface. World of Warcraft and Battle.net are trademarks or registered
-        trademarks of Blizzard Entertainment, Inc.
+        trademarks of Blizzard Entertainment, Inc. Addonium is licensed under{" "}
+        <a href="https://github.com/addonium-app/addonium/blob/main/LICENSE">Apache-2.0</a>.
       </p>
     </footer>
   </body>
 </html>
-
-<style is:global>
-  :root {
-    --bg: #fbfbfd;
-    --fg: #1d1d1f;
-    --muted: #5f5f66;
-    --accent: #0b63ce;
-    --card: #ffffff;
-    --border: #e3e3e8;
-    font-family:
-      system-ui,
-      -apple-system,
-      "Segoe UI",
-      Roboto,
-      sans-serif;
-    line-height: 1.6;
-    color: var(--fg);
-    background: var(--bg);
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #111114;
-      --fg: #ececf1;
-      --muted: #a1a1aa;
-      --accent: #6cb2ff;
-      --card: #1a1a1f;
-      --border: #2c2c33;
-    }
-  }
-  * {
-    box-sizing: border-box;
-  }
-  body {
-    margin: 0;
-  }
-  a {
-    color: var(--accent);
-  }
-  main,
-  .site-header nav,
-  .site-footer {
-    max-width: 52rem;
-    margin: 0 auto;
-    padding: 0 1.25rem;
-  }
-  .site-header nav {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding-block: 1rem;
-  }
-  .site-header ul,
-  .site-footer ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1.25rem;
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-  .brand {
-    font-weight: 700;
-    font-size: 1.15rem;
-    color: var(--fg);
-    text-decoration: none;
-  }
-  main {
-    padding-block: 2rem 4rem;
-  }
-  h1 {
-    font-size: clamp(2rem, 5vw, 2.8rem);
-    line-height: 1.15;
-    margin-block: 0.5rem 1rem;
-  }
-  .lead {
-    font-size: 1.2rem;
-    color: var(--muted);
-  }
-  .card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 1.25rem 1.5rem;
-    margin-block: 1.5rem;
-  }
-  .button {
-    display: inline-block;
-    background: var(--accent);
-    color: #fff;
-    padding: 0.7rem 1.3rem;
-    border-radius: 8px;
-    text-decoration: none;
-    font-weight: 600;
-  }
-  .site-footer {
-    border-top: 1px solid var(--border);
-    padding-block: 1.5rem 3rem;
-    color: var(--muted);
-    font-size: 0.9rem;
-  }
-  .notice {
-    margin-top: 1rem;
-  }
-  code {
-    font-size: 0.9em;
-    word-break: break-all;
-  }
-</style>

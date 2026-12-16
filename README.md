@@ -30,6 +30,21 @@ npm run build    # static output in dist/
 Requires Node 26 (see `.nvmrc`). Set `GITHUB_TOKEN` to avoid GitHub API rate limits during local
 builds; it's optional.
 
+## Brand assets
+
+`public/brand/`, `public/fonts/`, `public/favicon.svg`, `public/favicon-32.png` and
+`public/apple-touch-icon.png` are copied from
+[`assets/brand/`](https://github.com/addonium-app/addonium/tree/main/assets/brand) in the main
+repo, where they are generated (last synced from main repo commit `828eec9`). Don't edit them
+here; regenerate them there and copy them over. Space Grotesk is under the SIL Open Font
+License (`public/fonts/OFL.txt`).
+
+`public/screenshots/` holds app screenshots, resized with `sips -Z <width>` from full-size
+macOS window captures (transparent background, window shadow kept).
+
+`public/og.png`, the link-preview image, is rendered from `scripts/og.html` with
+`npm run og` (needs Google Chrome).
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Issues about the app itself belong in the
