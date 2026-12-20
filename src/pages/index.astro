@@ -2,6 +2,7 @@
 import ElementTile from "../components/ElementTile.astro";
 import Base from "../layouts/Base.astro";
 import { DOCS, GAME_VERSIONS, TEST_CLIENTS, catalogFor, listOf } from "../lib/catalog";
+import { MEASURED_ON, OTHER_MANAGERS, footprintBars, megabytes } from "../lib/footprint";
 import { downloadInfo, getLatestRelease } from "../lib/release";
 
 const latest = downloadInfo(await getLatestRelease());
@@ -19,6 +20,11 @@ const stage = sources.slice(0, LINKS.length).map((s, i) => ({
   class: `t${i + 1}`,
   path: LINKS[i],
 }));
+// The footprint chart needs a published macOS disk image to measure.
+const dmg = latest?.platforms
+  .find((p) => p.platform.os === "macos")
+  ?.files.find((f) => f.name.endsWith(".dmg"));
+const bars = dmg ? footprintBars(dmg.size) : null;
 const ranked = availableSources;
 const planned = plannedSources;
 
@@ -97,7 +103,7 @@ const platforms = [
         <p class="fineprint">
           {
             latest
-              ? "Free and open source · macOS 13 or later · Windows and Linux planned"
+              ? `Free and open source · ${dmg ? `${megabytes(dmg.size)} download · ` : ""}macOS 13 or later · Windows and Linux planned`
               : "In development · Apple Silicon first · Windows and Linux planned"
           }
         </p>
@@ -228,6 +234,58 @@ const platforms = [
       </div>
     </div>
   </section>
+
+  {
+    bars && latest && (
+      <section id="footprint" class="wrap section split">
+        <div class="split-copy reveal">
+          <p class="kicker">Footprint</p>
+          <h2>Small on purpose</h2>
+          <p>
+            Addonium is a native app written in Rust. It uses the web view built into macOS instead
+            of shipping a browser of its own, so the whole app downloads as a{" "}
+            <strong>{megabytes(dmg!.size)}</strong> disk image.
+          </p>
+          <p class="muted">
+            And it's open source: every release links to the public build that produced it.
+          </p>
+        </div>
+        <figure class="footprint reveal">
+          <table>
+            <caption>Download size of macOS addon managers</caption>
+            <thead class="sr-only">
+              <tr>
+                <th scope="col">App</th>
+                <th scope="col">Disk image size</th>
+              </tr>
+            </thead>
+            <tbody>
+              {bars.map((b) => (
+                <tr class:list={{ ours: b.ours }}>
+                  <th scope="row">{b.name}</th>
+                  <td>
+                    <span class="track">
+                      <span
+                        class="bar"
+                        style={`--p: ${(b.percent / 100).toFixed(4)}`}
+                        aria-hidden="true"
+                      />
+                      <span class="value">{megabytes(b.bytes)}</span>
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <figcaption>
+            Disk images for Apple Silicon Macs. Addonium {latest.version} from its latest release;
+            the others from their official downloads, measured on {MEASURED_ON} (
+            {OTHER_MANAGERS.map((m) => `${m.name} ${m.version}`).join(", ")}).
+          </figcaption>
+        </figure>
+      </section>
+    )
+  }
 
   <section id="features" class="wrap section">
     <header class="section-head reveal">
@@ -798,6 +856,89 @@ const platforms = [
     animation: flow 1.6s linear infinite;
   }
 
+  /* Footprint: one measure, one scale; Addonium highlighted, the rest as context */
+  .footprint {
+    --ours: var(--violet);
+    --others: #8c88a6;
+    margin: 0;
+    padding: clamp(1.25rem, 3vw, 1.75rem);
+    border-radius: var(--radius);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+  @media (prefers-color-scheme: dark) {
+    .footprint {
+      --ours: var(--violet-light);
+      --others: #6f6b92;
+    }
+  }
+  .footprint table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .footprint caption {
+    text-align: left;
+    font-size: 0.8rem;
+    font-weight: 650;
+    color: var(--muted);
+    padding-bottom: 0.75rem;
+  }
+  .footprint th,
+  .footprint td {
+    padding: 0.45rem 0;
+    font-weight: 600;
+  }
+  .footprint th[scope="row"] {
+    text-align: left;
+    white-space: nowrap;
+    padding-right: 1rem;
+    width: 1%;
+    font-size: 0.92rem;
+  }
+  .footprint .track {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  /* Anchored at the baseline (left), rounded at the data end. */
+  .footprint .bar {
+    flex: none;
+    width: max(4px, calc((100% - 5.5rem) * var(--p)));
+    height: 1.15rem;
+    border-radius: 0 4px 4px 0;
+    background: var(--others);
+    transform-origin: left center;
+  }
+  .footprint .value {
+    font-size: 0.88rem;
+    color: var(--muted);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .footprint tr.ours th,
+  .footprint tr.ours .value {
+    color: var(--fg);
+    font-weight: 750;
+  }
+  .footprint tr.ours .bar {
+    background: var(--ours);
+  }
+  .footprint figcaption {
+    margin-top: 1rem;
+    font-size: 0.78rem;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
   /* Features as element cards */
   .features {
     list-style: none;
@@ -1056,6 +1197,11 @@ const platforms = [
         animation-timeline: view();
         animation-range: entry 0% entry 60%;
       }
+      .footprint .bar {
+        animation: grow linear both;
+        animation-timeline: view();
+        animation-range: entry 20% cover 40%;
+      }
       .tilt {
         animation: untilt linear both;
         animation-timeline: view();
@@ -1068,6 +1214,11 @@ const platforms = [
     from {
       opacity: 0;
       transform: translateY(28px);
+    }
+  }
+  @keyframes grow {
+    from {
+      transform: scaleX(0);
     }
   }
   @keyframes untilt {
