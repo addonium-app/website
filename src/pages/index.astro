@@ -12,7 +12,6 @@ const REPO = "https://github.com/addonium-app/addonium";
 const LINKS = ["M20 20 L50 50", "M80 17 L50 50", "M18 82 L50 50", "M82 80 L50 50"];
 const stage = SOURCES.slice(0, LINKS.length).map((s, i) => ({
   ...s,
-  number: i + 1,
   class: `t${i + 1}`,
   path: LINKS[i],
 }));
