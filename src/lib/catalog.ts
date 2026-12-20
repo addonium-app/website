@@ -7,10 +7,7 @@
 // release's deploy runs. An item without `since` isn't in any release yet: a source or feature
 // is shown as planned, an importer isn't shown at all.
 //
-// Tukui (addonium-app/addonium#143) is built but waits for the Tukui team's permission. It joins
-// SOURCES when it ships, as titanium (22, Ti: the first and last letters of Tukui), with the note
-// that it provides the official ElvUI and Tukui releases.
-//
+
 // Each source is drawn as a real element whose symbol hints at its name. The Addonium mark is
 // element 119, just past the end of the real table.
 
@@ -33,6 +30,8 @@ export interface Source extends Shipping {
   short?: string;
   /** What a player needs to use it, in a few words. */
   needs: string;
+  /** What it offers, when the name doesn't say. */
+  note?: string;
 }
 
 export const SOURCES: readonly Source[] = [
@@ -62,6 +61,16 @@ export const SOURCES: readonly Source[] = [
     short: "GitHub",
     needs: "No key needed (a free token is optional)",
     since: "0.1.2",
+  },
+  // Titanium: the first and last letters of Tukui. Tukui staff gave permission to use their API on
+  // 2026-12-21 (addonium-app/addonium#143); release builds offer it from #191.
+  {
+    number: 22,
+    symbol: "Ti",
+    name: "Tukui",
+    needs: "No key needed",
+    note: "Official ElvUI and Tukui releases",
+    since: NEXT,
   },
 ];
 

@@ -57,11 +57,18 @@ describe("catalogFor", () => {
       "WoWInterface",
       "GitHub Releases",
     ]);
+    expect(c.plannedSources.map((s) => s.name)).toEqual(["Tukui"]);
     expect(c.importers.map((i) => i.name)).toEqual(["WowUp", "WowUp-CF", "instawow"]);
     expect(c.features.filter((f) => f.status === "available").map((f) => f.symbol)).toEqual([
       "Ad",
       "Up",
     ]);
+  });
+
+  it("adds Tukui as a source with the next release", () => {
+    const tukui = (v: string) => catalogFor(v).sources.find((s) => s.name === "Tukui")!.status;
+    expect(tukui("0.1.2")).toBe("planned");
+    expect(tukui("0.1.3")).toBe("available");
   });
 
   it("adds rollback with the next release", () => {
