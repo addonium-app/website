@@ -1,17 +1,10 @@
 ---
 import Base from "../layouts/Base.astro";
-import {
-  DOCS,
-  GAME_VERSIONS,
-  IMPORTERS,
-  TEST_CLIENTS,
-  availableSources,
-  listOf,
-  plannedSources,
-} from "../lib/catalog";
+import { DOCS, GAME_VERSIONS, TEST_CLIENTS, catalogFor, listOf } from "../lib/catalog";
 import { downloadInfo, getLatestRelease } from "../lib/release";
 
 const latest = downloadInfo(await getLatestRelease());
+const { availableSources, plannedSources, importers } = catalogFor(latest?.version ?? null);
 const mb = (bytes: number) => `${(bytes / 1_000_000).toFixed(1)} MB`;
 const date = latest
   ? new Date(latest.publishedAt).toLocaleDateString("en-GB", {
@@ -85,7 +78,7 @@ const date = latest
 
   <h2>Requirements</h2>
   <ul>
-    <li>A Mac with Apple Silicon (M-series). Intel Macs aren't supported.</li>
+    <li>A Mac with Apple Silicon (M-series) running macOS 13 or later. Intel Macs aren't supported.</li>
     <li>
       World of Warcraft installed through Battle.net. Any game version works:{" "}
       {GAME_VERSIONS.join(", ")}, and their {TEST_CLIENTS}.
@@ -111,7 +104,8 @@ const date = latest
 
   <h2>Switching from another manager</h2>
   <p>
-    Addonium can read the records of {listOf(IMPORTERS.map((i) => i.name))} to recognise the
-    addons you already have. See <a href={DOCS.switching}>Switching from WowUp</a>.
+    Addonium can read the records of {listOf(importers.map((i) => i.prose))} to recognise the
+    addons you already have. See{" "}
+    <a href={DOCS.switching}>Switching from another addon manager</a>.
   </p>
 </Base>

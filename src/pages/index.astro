@@ -1,54 +1,26 @@
 ---
 import ElementTile from "../components/ElementTile.astro";
 import Base from "../layouts/Base.astro";
-import {
-  DOCS,
-  GAME_VERSIONS,
-  IMPORTERS,
-  SOURCES,
-  TEST_CLIENTS,
-  availableSources,
-  listOf,
-} from "../lib/catalog";
+import { DOCS, GAME_VERSIONS, TEST_CLIENTS, catalogFor, listOf } from "../lib/catalog";
 import { downloadInfo, getLatestRelease } from "../lib/release";
 
 const latest = downloadInfo(await getLatestRelease());
+// Everything below describes the latest published release.
+const { sources, availableSources, plannedSources, importers, features } = catalogFor(
+  latest?.version ?? null,
+);
 const RELEASES = "https://github.com/addonium-app/addonium/releases";
 const REPO = "https://github.com/addonium-app/addonium";
 
 // The hero stage places up to four sources around the mark, each linked to its centre.
 const LINKS = ["M20 20 L50 50", "M80 17 L50 50", "M18 82 L50 50", "M82 80 L50 50"];
-const stage = SOURCES.slice(0, LINKS.length).map((s, i) => ({
+const stage = sources.slice(0, LINKS.length).map((s, i) => ({
   ...s,
   class: `t${i + 1}`,
   path: LINKS[i],
 }));
-const ranked = SOURCES.filter((s) => s.status === "available");
-const planned = SOURCES.filter((s) => s.status === "planned");
-const importers = IMPORTERS.map((i) => i.name);
-
-const features = [
-  {
-    symbol: "Up",
-    title: "Updates you can undo",
-    text: "Atomic installs, one-click rollback, and a backup of your WTF settings before every batch of updates.",
-  },
-  {
-    symbol: "La",
-    title: "A launcher that cooperates",
-    text: "Launches each game version through Battle.net, shows patch status, and helps when the Blizzard Agent stops responding.",
-  },
-  {
-    symbol: "Nw",
-    title: "News for your versions",
-    text: "Properly attributed news from WoW sources, filtered to the game versions you actually play.",
-  },
-  {
-    symbol: "Mv",
-    title: "Moves with you",
-    text: "Export a snapshot to a folder you choose, then import it on your next machine.",
-  },
-];
+const ranked = availableSources;
+const planned = plannedSources;
 
 const principles = [
   {
@@ -97,7 +69,7 @@ const platforms = [
     <div class="wrap hero-grid">
       <div class="hero-copy">
         <p class="eyebrow">
-          {latest && <span class="pill">New · v{latest.version}</span>}
+          {latest && <span class="pill">Preview · v{latest.version}</span>}
           Addon manager for every World of Warcraft version
         </p>
         <h1>
@@ -105,7 +77,8 @@ const platforms = [
         </h1>
         <p class="hero-lead">
           Addonium is an open-source addon manager for Apple Silicon Macs. Bring your existing
-          addons with you, choose which sources to use, and roll back an update when you need to.
+          addons with you, choose which sources to use, and update them with your settings backed
+          up first.
         </p>
         <div class="cta">
           {
@@ -122,8 +95,11 @@ const platforms = [
           <a class="button ghost big" href={REPO}>View on GitHub</a>
         </div>
         <p class="fineprint">
-          {latest ? "Free and open source" : "In development"} · Apple Silicon first · Windows and
-          Linux planned
+          {
+            latest
+              ? "Free and open source · macOS 13 or later · Windows and Linux planned"
+              : "In development · Apple Silicon first · Windows and Linux planned"
+          }
         </p>
       </div>
 
@@ -231,7 +207,7 @@ const platforms = [
     <div class="wrap section split flip">
       <div class="migrate reveal" aria-hidden="true">
         <div class="from">
-          {importers.map((name) => <span class="mgr">{name}</span>)}
+          {importers.map((i) => <span class="mgr">{i.name}</span>)}
         </div>
         <svg class="arrow" viewBox="0 0 120 24" preserveAspectRatio="none">
           <path d="M2 12 H108"></path>
@@ -243,11 +219,12 @@ const platforms = [
         <p class="kicker">Switching</p>
         <h2>Bring your addon setup with you</h2>
         <p>
-          Switching from {listOf(importers, "or")}? Addonium reads your previous manager’s records
+          Switching from {listOf(importers.map((i) => i.prose), "or")}? Addonium reads your previous
+          manager’s records
           to match your installed addons to their original projects. Review the matches before
           taking over and keep your existing WoW addon settings.
         </p>
-        <a class="more" href={DOCS.switching}>Switching from WowUp</a>
+        <a class="more" href={DOCS.switching}>Switching from another addon manager</a>
       </div>
     </div>
   </section>
@@ -259,7 +236,7 @@ const platforms = [
       <p class="muted">
         {
           latest
-            ? "One app instead of a manager per site, and it stays out of your way."
+            ? `Addonium ${latest.version} is a preview. Here's what works today, and what comes next.`
             : "Addonium is in active development. Here is what version 1 is built to do."
         }
       </p>
@@ -267,12 +244,15 @@ const platforms = [
     <ol class="features">
       {
         features.map((f, i) => (
-          <li class="feature reveal">
+          <li class:list={["feature reveal", { coming: latest && f.status === "planned" }]}>
             <div class="feature-tile" aria-hidden="true">
               <span class="n">{String(i + 1).padStart(2, "0")}</span>
               <span class="s">{f.symbol}</span>
             </div>
-            <h3>{f.title}</h3>
+            <h3>
+              {f.title}
+              {latest && f.status === "planned" && <span class="soon">Coming</span>}
+            </h3>
             <p>{f.text}</p>
           </li>
         ))
@@ -824,7 +804,7 @@ const platforms = [
     margin: 0;
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
     gap: 1.25rem;
   }
   .feature {
@@ -876,6 +856,25 @@ const platforms = [
   .feature p {
     margin: 0;
     color: var(--muted);
+  }
+  /* Not in the published release yet. */
+  .feature.coming {
+    background: transparent;
+    border-style: dashed;
+    box-shadow: none;
+  }
+  .feature.coming .feature-tile {
+    background: transparent;
+    border-style: dashed;
+  }
+  .soon {
+    margin-left: 0.5rem;
+    vertical-align: 0.15em;
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--amber);
   }
 
   /* Principles band (always dark) */
