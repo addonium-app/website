@@ -90,6 +90,7 @@ const date = latest
           availableSources.map((s) => (
             <li>
               <strong>{s.name}</strong>: {s.needs.charAt(0).toLowerCase() + s.needs.slice(1)}
+              {s.note && ` (${s.note.charAt(0).toLowerCase() + s.note.slice(1)})`}
             </li>
           ))
         }

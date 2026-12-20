@@ -21,13 +21,14 @@ const { sources, availableSources, plannedSources, importers, features } = catal
 const RELEASES = "https://github.com/addonium-app/addonium/releases";
 const REPO = "https://github.com/addonium-app/addonium";
 
-// The hero stage places up to four sources around the mark, each linked to its centre.
-const LINKS = ["M20 20 L50 50", "M80 17 L50 50", "M18 82 L50 50", "M82 80 L50 50"];
-const stage = sources.slice(0, LINKS.length).map((s, i) => ({
-  ...s,
-  class: `t${i + 1}`,
-  path: LINKS[i],
-}));
+// The hero stage places the sources around the mark, each linked to its centre. Slots: top left,
+// top right, bottom left, bottom right, top centre. Tukui takes the corner opposite CurseForge.
+const LINKS = ["M20 20 L50 50", "M80 17 L50 50", "M18 82 L50 50", "M82 80 L50 50", "M50 10 L50 50"];
+const STAGE = ["CurseForge", "Wago Addons", "WoWInterface", "Tukui", "GitHub Releases"];
+const stage = STAGE.flatMap((name, i) => {
+  const s = sources.find((source) => source.name === name);
+  return s ? [{ ...s, class: `t${i + 1}`, path: LINKS[i] }] : [];
+});
 // The footprint chart needs a published macOS disk image to measure.
 const dmg = latest?.platforms
   .find((p) => p.platform.os === "macos")
@@ -193,7 +194,7 @@ const platforms = [
               </span>
               <span class="who">
                 <strong>{s.name}</strong>
-                <small>{s.needs}</small>
+                <small>{s.note ? `${s.needs} · ${s.note}` : s.needs}</small>
               </span>
               <span class="grip" aria-hidden="true"></span>
             </li>
@@ -606,6 +607,12 @@ const platforms = [
     right: 3%;
     bottom: 5%;
     --delay: -1.2s;
+  }
+  /* Top centre, above the mark and between the first two. */
+  .stage :global(.t5) {
+    left: calc(50% - var(--size) / 2);
+    top: -6%;
+    --delay: -3.3s;
   }
   .stage :global(.float) {
     animation: float 7s ease-in-out infinite;
