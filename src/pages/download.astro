@@ -1,5 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
+import { DOCS, IMPORTERS, availableSources, listOf, plannedSources } from "../lib/catalog";
 import { downloadInfo, getLatestRelease } from "../lib/release";
 
 const latest = downloadInfo(await getLatestRelease());
@@ -60,9 +61,15 @@ const date = latest
     ) : (
       <div class="card">
         <p>
-          <strong>Not released yet.</strong> Addonium is in early development. Follow progress on
-          the <a href="https://github.com/addonium-app/addonium/milestones">roadmap</a>, or watch
-          the <a href="https://github.com/addonium-app/addonium/releases">releases page</a>.
+          <strong>Not released yet.</strong> Addonium is in early development.
+        </p>
+        <p>
+          To hear about the first release, open the{" "}
+          <a href="https://github.com/addonium-app/addonium/releases">releases page</a> and choose{" "}
+          <strong>Watch → Custom → Releases</strong> on GitHub, or subscribe to the{" "}
+          <a href="https://github.com/addonium-app/addonium/releases.atom">releases feed</a>.
+          Progress is on the{" "}
+          <a href="https://github.com/addonium-app/addonium/milestones">roadmap</a>.
         </p>
       </div>
     )
@@ -73,8 +80,27 @@ const date = latest
     <li>A Mac with Apple Silicon (M-series). Intel Macs aren't supported.</li>
     <li>World of Warcraft installed through Battle.net.</li>
     <li>
-      API keys for the sources you want: CurseForge and Wago Addons need your own key. WoWInterface
-      and GitHub work without one. See the <a href="https://docs.addonium.app/users/">player guide</a>.
+      For each source you turn on:
+      <ul>
+        {
+          availableSources.map((s) => (
+            <li>
+              <strong>{s.name}</strong>: {s.needs.charAt(0).toLowerCase() + s.needs.slice(1)}
+            </li>
+          ))
+        }
+      </ul>
+      {
+        plannedSources.length > 0 &&
+          `${listOf(plannedSources.map((s) => s.name))} ${plannedSources.length > 1 ? "are" : "is"} planned. `
+      }
+      See <a href={DOCS.sources}>Connecting your sources</a>.
     </li>
   </ul>
+
+  <h2>Switching from another manager</h2>
+  <p>
+    Addonium can read the records of {listOf(IMPORTERS.map((i) => i.name))} to recognise the
+    addons you already have. See <a href={DOCS.switching}>Switching from WowUp</a>.
+  </p>
 </Base>

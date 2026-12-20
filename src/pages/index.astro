@@ -1,28 +1,26 @@
 ---
 import ElementTile from "../components/ElementTile.astro";
 import Base from "../layouts/Base.astro";
+import { DOCS, IMPORTERS, SOURCES, availableSources, listOf } from "../lib/catalog";
 import { downloadInfo, getLatestRelease } from "../lib/release";
 
 const latest = downloadInfo(await getLatestRelease());
+const RELEASES = "https://github.com/addonium-app/addonium/releases";
+const REPO = "https://github.com/addonium-app/addonium";
 
-const sources = [
-  { number: 1, symbol: "Cf", name: "CurseForge", class: "t1" },
-  { number: 2, symbol: "Wa", name: "Wago Addons", class: "t2" },
-  { number: 3, symbol: "Wi", name: "WoWInterface", class: "t3" },
-  { number: 4, symbol: "Gh", name: "GitHub", class: "t4" },
-];
+// The hero stage places up to four sources around the mark, each linked to its centre.
+const LINKS = ["M20 20 L50 50", "M80 17 L50 50", "M18 82 L50 50", "M82 80 L50 50"];
+const stage = SOURCES.slice(0, LINKS.length).map((s, i) => ({
+  ...s,
+  number: i + 1,
+  class: `t${i + 1}`,
+  path: LINKS[i],
+}));
+const ranked = SOURCES.filter((s) => s.status === "available");
+const planned = SOURCES.filter((s) => s.status === "planned");
+const importers = IMPORTERS.map((i) => i.name);
 
 const features = [
-  {
-    symbol: "So",
-    title: "Every source, your order",
-    text: "Connect the sources you use and rank them. When an addon is on several, Addonium picks your favourite one that can deliver it.",
-  },
-  {
-    symbol: "Ad",
-    title: "Adopts what you have",
-    text: "Finds your WoW installs and existing addons, matches them to their sources, and asks before taking anything over.",
-  },
   {
     symbol: "Up",
     title: "Updates you can undo",
@@ -59,7 +57,7 @@ const principles = [
   {
     icon: "shield",
     title: "Hands off the game",
-    text: "Addonium never modifies game files and never sees your Battle.net login.",
+    text: "Addonium writes only to your AddOns folder and its own files: its settings, your WTF backups and, if you turn it on, a sync file. It never modifies game files and never sees your Battle.net login.",
   },
   {
     icon: "heart",
@@ -85,21 +83,22 @@ const platforms = [
 <Base
   landing
   title="Addonium"
-  description="One World of Warcraft addon manager for CurseForge, Wago Addons, WoWInterface and GitHub Releases, with a launcher that works with Battle.net. Free and open source, Mac first."
+  description={`An open-source World of Warcraft addon manager for Apple Silicon Macs. Your addons from ${listOf(availableSources.map((s) => s.name))}, in the order you choose. Windows and Linux planned.`}
 >
   <section class="hero">
     <div class="hero-bg" aria-hidden="true"></div>
     <div class="wrap hero-grid">
       <div class="hero-copy">
         <p class="eyebrow">
-          <span class="pill">{latest ? `New · v${latest.version}` : "In development"}</span>
+          {latest && <span class="pill">New · v{latest.version}</span>}
           World of Warcraft addon manager
         </p>
-        <h1>Every addon source.<br /><span class="accent">One app.</span></h1>
+        <h1>
+          Your WoW addons, from multiple sources, <span class="accent">in one app.</span>
+        </h1>
         <p class="hero-lead">
-          Addonium brings CurseForge, Wago Addons, WoWInterface and GitHub Releases together in one
-          app. It adopts the addons you already have, updates them safely, and launches the game
-          through Battle.net instead of around it.
+          Addonium is an open-source addon manager for Apple Silicon Macs. Bring your existing
+          addons with you, choose which sources to use, and roll back an update when you need to.
         </p>
         <div class="cta">
           {
@@ -108,28 +107,36 @@ const platforms = [
                 Download for macOS
               </a>
             ) : (
-              <a class="button big" href="https://github.com/addonium-app/addonium">
-                Follow development
+              <a class="button big" href={RELEASES}>
+                Follow releases
               </a>
             )
           }
-          <a class="button ghost big" href="https://docs.addonium.app">Read the docs</a>
+          <a class="button ghost big" href={REPO}>View on GitHub</a>
         </div>
         <p class="fineprint">
-          Free and open source · Apple Silicon Macs first · Windows and Linux planned
+          {latest ? "Free and open source" : "In development"} · Apple Silicon first · Windows and
+          Linux planned
         </p>
       </div>
 
       <div class="stage" aria-hidden="true">
         <svg class="links" viewBox="0 0 100 100" preserveAspectRatio="none">
-          <path d="M20 20 L50 50"></path>
-          <path d="M80 17 L50 50"></path>
-          <path d="M18 82 L50 50"></path>
-          <path d="M82 80 L50 50"></path>
+          {stage.map((s) => <path d={s.path} class:list={{ planned: s.status === "planned" }} />)}
         </svg>
         <div class="halo"></div>
         <img class="mark" src="/brand/mark.svg" alt="" width="240" height="240" />
-        {sources.map((s) => <ElementTile {...s} class={`float ${s.class}`} />)}
+        {
+          stage.map((s) => (
+            <ElementTile
+              number={s.number}
+              symbol={s.symbol}
+              name={s.short ?? s.name}
+              planned={s.status === "planned"}
+              class={`float ${s.class}`}
+            />
+          ))
+        }
       </div>
     </div>
   </section>
@@ -142,10 +149,93 @@ const platforms = [
         sizes="(min-width: 64rem) 62rem, 100vw"
         width="2424"
         height="1558"
+        fetchpriority="high"
         alt="The Addonium window: the Addons pane lists 18 addons for one game version, each with its version, update dates and source (CurseForge or Wago), with 4 updates available."
       />
       <figcaption>A development build of Addonium 0.1.0.</figcaption>
     </figure>
+  </section>
+
+  <section id="sources" class="wrap section split">
+    <div class="split-copy reveal">
+      <p class="kicker">Sources</p>
+      <h2>Your sources, in your order</h2>
+      <p>
+        Choose which sources Addonium uses and rank them in Settings. When the same addon is
+        available from several sources, Addonium uses the first one that can deliver a release for
+        your WoW version.
+      </p>
+      <p class="muted">
+        CurseForge requires your own API key. Wago Addons requires a key from an eligible Wago
+        Patreon tier. Addonium itself is free.
+      </p>
+      <a class="more" href={DOCS.sources}>Connecting your sources</a>
+    </div>
+    <div class="ranking reveal" aria-label="Sources, in the order you choose">
+      <p class="ranking-title" aria-hidden="true">Settings · Sources</p>
+      <ol>
+        {
+          ranked.map((s, i) => (
+            <li class="rank">
+              <span class="pos" aria-hidden="true">
+                {i + 1}
+              </span>
+              <span class="chip" aria-hidden="true">
+                {s.symbol}
+              </span>
+              <span class="who">
+                <strong>{s.name}</strong>
+                <small>{s.needs}</small>
+              </span>
+              <span class="grip" aria-hidden="true"></span>
+            </li>
+          ))
+        }
+      </ol>
+      {
+        planned.length > 0 && (
+          <ul class="later">
+            {planned.map((s) => (
+              <li class="rank planned">
+                <span class="pos" aria-hidden="true" />
+                <span class="chip" aria-hidden="true">
+                  {s.symbol}
+                </span>
+                <span class="who">
+                  <strong>{s.name}</strong>
+                </span>
+                <span class="badge">Planned</span>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </div>
+  </section>
+
+  <section id="switching" class="switching">
+    <div class="wrap section split flip">
+      <div class="migrate reveal" aria-hidden="true">
+        <div class="from">
+          {importers.map((name) => <span class="mgr">{name}</span>)}
+        </div>
+        <svg class="arrow" viewBox="0 0 120 24" preserveAspectRatio="none">
+          <path d="M2 12 H108"></path>
+          <path class="head" d="M104 5 L114 12 L104 19"></path>
+        </svg>
+        <img src="/brand/mark-compact.svg" alt="" width="96" height="96" />
+      </div>
+      <div class="split-copy reveal">
+        <p class="kicker">Switching</p>
+        <h2>Bring your addon setup with you</h2>
+        <p>
+          Switching from {listOf(importers, "or")}? Addonium reads your previous manager’s records
+          to match your installed addons to their original projects. Review the matches before
+          taking over and keep your existing WoW addon settings.
+        </p>
+        <a class="more" href={DOCS.switching}>Switching from WowUp</a>
+      </div>
+    </div>
   </section>
 
   <section id="features" class="wrap section">
@@ -255,8 +345,8 @@ const platforms = [
               Download Addonium
             </a>
           ) : (
-            <a class="button big" href="https://github.com/addonium-app/addonium">
-              Star on GitHub
+            <a class="button big" href={RELEASES}>
+              Follow releases
             </a>
           )
         }
@@ -276,7 +366,7 @@ const platforms = [
     overflow: hidden;
     background: var(--night);
     color: var(--night-fg);
-    padding: clamp(7rem, 12vw, 9rem) 0 clamp(9rem, 16vw, 13rem);
+    padding: clamp(6rem, 9vw, 7.25rem) 0 clamp(6rem, 10vw, 8.5rem);
   }
   .hero-bg {
     position: absolute;
@@ -307,7 +397,7 @@ const platforms = [
   }
   .hero-grid {
     display: grid;
-    grid-template-columns: 1.1fr 1fr;
+    grid-template-columns: 1.3fr 0.9fr;
     align-items: center;
     gap: clamp(2rem, 5vw, 4rem);
   }
@@ -331,8 +421,10 @@ const platforms = [
     font-size: 0.82rem;
   }
   .hero h1 {
-    font-size: clamp(2.8rem, 7vw, 5rem);
+    font-size: clamp(2.3rem, 4.4vw, 3.55rem);
+    line-height: 1.06;
     margin: 0;
+    text-wrap: balance;
   }
   .accent {
     background: linear-gradient(100deg, #b4abff, var(--violet-light) 40%, var(--amber));
@@ -344,7 +436,7 @@ const platforms = [
     font-size: clamp(1.05rem, 1.6vw, 1.2rem);
     color: var(--night-muted);
     max-width: 34rem;
-    margin: 1.5rem 0 2rem;
+    margin: 1.25rem 0 1.75rem;
   }
   .cta {
     display: flex;
@@ -375,7 +467,7 @@ const platforms = [
   /* The stage: the (static) Addonium mark, with the four sources drifting around it. */
   .stage {
     position: relative;
-    width: min(100%, 31rem);
+    width: min(100%, 25rem);
     aspect-ratio: 1;
     justify-self: center;
   }
@@ -393,6 +485,12 @@ const platforms = [
     stroke-dasharray: 4 7;
     vector-effect: non-scaling-stroke;
     animation: flow 1.6s linear infinite;
+  }
+  /* A planned source isn't connected yet: a fainter, still line. */
+  .links path.planned {
+    stroke-dasharray: 2 8;
+    opacity: 0.45;
+    animation: none;
   }
   @keyframes flow {
     to {
@@ -462,7 +560,7 @@ const platforms = [
   /* ---------- Showcase ---------- */
   .showcase {
     position: relative;
-    margin-top: clamp(-12rem, -14vw, -6rem);
+    margin-top: clamp(-8rem, -10vw, -4rem);
     max-width: 66rem;
     perspective: 1600px;
   }
@@ -499,7 +597,8 @@ const platforms = [
     font-size: 1.08rem;
     margin: 0;
   }
-  .section-head .kicker {
+  .kicker {
+    margin: 0;
     font-family: var(--display);
     font-weight: 700;
     text-transform: uppercase;
@@ -508,13 +607,176 @@ const platforms = [
     color: var(--accent);
   }
 
+  /* Two-column sections: copy beside an illustration */
+  .split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: clamp(2.5rem, 6vw, 5rem);
+  }
+  .split-copy h2 {
+    font-size: clamp(2rem, 4.5vw, 3rem);
+    margin: 0.4rem 0 1rem;
+  }
+  .split-copy p {
+    font-size: 1.08rem;
+    margin: 0 0 1rem;
+  }
+  .more {
+    display: inline-block;
+    margin-top: 0.5rem;
+    font-weight: 650;
+  }
+  .more::after {
+    content: " →";
+  }
+
+  /* Sources: a ranked list, like the app's own Settings */
+  .ranking {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 1.25rem;
+  }
+  .ranking-title {
+    margin: 0 0 0.9rem;
+    font-size: 0.8rem;
+    font-weight: 650;
+    color: var(--muted);
+  }
+  .ranking ol,
+  .ranking ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.5rem;
+  }
+  .ranking ul {
+    margin-top: 0.5rem;
+  }
+  .rank {
+    display: grid;
+    grid-template-columns: 1.5rem 2.6rem 1fr auto;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.7rem 0.85rem;
+    border-radius: 12px;
+    background: var(--surface-2);
+    border: 1px solid transparent;
+  }
+  .rank:first-child:not(.planned) {
+    border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+    background: color-mix(in srgb, var(--accent) 8%, var(--surface-2));
+  }
+  .rank .pos {
+    font-family: var(--display);
+    font-weight: 700;
+    color: var(--amber);
+    text-align: center;
+  }
+  .rank .chip {
+    width: 2.6rem;
+    height: 2.6rem;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 1.15rem;
+    color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+    border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  }
+  .rank .who {
+    display: grid;
+    line-height: 1.3;
+  }
+  .rank small {
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+  /* A drag handle: six dots. */
+  .grip {
+    width: 0.7rem;
+    height: 1.1rem;
+    background: radial-gradient(circle, var(--muted) 1.3px, transparent 1.6px) 0 0 / 50% 33.4%;
+    opacity: 0.6;
+  }
+  .rank.planned {
+    background: transparent;
+    border: 1.5px dashed var(--border);
+    color: var(--muted);
+  }
+  .rank.planned .chip {
+    color: var(--muted);
+    background: transparent;
+    border: 1.5px dashed var(--border);
+  }
+  .badge {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--amber);
+  }
+
+  /* Switching: the previous manager's records flow into Addonium */
+  .switching {
+    background: var(--surface-2);
+    border-block: 1px solid var(--border);
+  }
+  .migrate {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 1rem;
+    padding: clamp(1.5rem, 4vw, 2.5rem);
+    border-radius: var(--radius);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+  .from {
+    display: grid;
+    gap: 0.6rem;
+  }
+  .mgr {
+    padding: 0.6rem 1rem;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    font-family: var(--display);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .arrow {
+    width: 100%;
+    min-width: 3rem;
+    height: 1.5rem;
+    overflow: visible;
+  }
+  .arrow path {
+    fill: none;
+    stroke: var(--violet-light);
+    stroke-width: 2px;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+  .arrow path:not(.head) {
+    stroke-dasharray: 4 7;
+    animation: flow 1.6s linear infinite;
+  }
+
   /* Features as element cards */
   .features {
     list-style: none;
     margin: 0;
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
     gap: 1.25rem;
   }
   .feature {
@@ -716,9 +978,25 @@ const platforms = [
       grid-template-columns: 1fr;
     }
     .stage {
-      width: min(100%, 24rem);
-      order: -1;
-      margin-bottom: 1rem;
+      width: min(100%, 20rem);
+      margin-top: 0.5rem;
+    }
+    .split {
+      grid-template-columns: 1fr;
+    }
+    /* Copy first, then its illustration. */
+    .split.flip > :first-child {
+      order: 1;
+    }
+  }
+
+  /* On phones, a smaller stage keeps the screenshot close to the top. */
+  @media (max-width: 30rem) {
+    .stage {
+      width: 16rem;
+    }
+    .stage :global(.tile) {
+      --size: 4.4rem;
     }
   }
 
