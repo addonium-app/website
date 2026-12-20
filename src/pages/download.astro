@@ -1,6 +1,14 @@
 ---
 import Base from "../layouts/Base.astro";
-import { DOCS, IMPORTERS, availableSources, listOf, plannedSources } from "../lib/catalog";
+import {
+  DOCS,
+  GAME_VERSIONS,
+  IMPORTERS,
+  TEST_CLIENTS,
+  availableSources,
+  listOf,
+  plannedSources,
+} from "../lib/catalog";
 import { downloadInfo, getLatestRelease } from "../lib/release";
 
 const latest = downloadInfo(await getLatestRelease());
@@ -78,7 +86,10 @@ const date = latest
   <h2>Requirements</h2>
   <ul>
     <li>A Mac with Apple Silicon (M-series). Intel Macs aren't supported.</li>
-    <li>World of Warcraft installed through Battle.net.</li>
+    <li>
+      World of Warcraft installed through Battle.net. Any game version works:{" "}
+      {GAME_VERSIONS.join(", ")}, and their {TEST_CLIENTS}.
+    </li>
     <li>
       For each source you turn on:
       <ul>

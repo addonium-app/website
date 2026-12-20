@@ -54,6 +54,20 @@ export const SOURCES: readonly Source[] = [
   },
 ];
 
+/**
+ * Game versions Addonium finds and manages, named as the app names them (the main repo's
+ * crates/launcher/src/products.rs). Their PTRs and betas are covered too, and a product the
+ * app doesn't know yet still appears in it, named after its folder.
+ */
+export const GAME_VERSIONS: readonly string[] = [
+  "Retail",
+  "Classic",
+  "Classic Era",
+  "Anniversary",
+  "Forever",
+];
+export const TEST_CLIENTS = "PTRs and betas";
+
 export interface Importer {
   name: string;
 }

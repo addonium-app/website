@@ -1,7 +1,15 @@
 ---
 import ElementTile from "../components/ElementTile.astro";
 import Base from "../layouts/Base.astro";
-import { DOCS, IMPORTERS, SOURCES, availableSources, listOf } from "../lib/catalog";
+import {
+  DOCS,
+  GAME_VERSIONS,
+  IMPORTERS,
+  SOURCES,
+  TEST_CLIENTS,
+  availableSources,
+  listOf,
+} from "../lib/catalog";
 import { downloadInfo, getLatestRelease } from "../lib/release";
 
 const latest = downloadInfo(await getLatestRelease());
@@ -82,7 +90,7 @@ const platforms = [
 <Base
   landing
   title="Addonium"
-  description={`An open-source World of Warcraft addon manager for Apple Silicon Macs. Your addons from ${listOf(availableSources.map((s) => s.name))}, in the order you choose. Windows and Linux planned.`}
+  description={`An open-source World of Warcraft addon manager for Apple Silicon Macs, for every game version from Retail to Classic Era. Your addons from ${listOf(availableSources.map((s) => s.name))}, in the order you choose. Windows and Linux planned.`}
 >
   <section class="hero">
     <div class="hero-bg" aria-hidden="true"></div>
@@ -90,7 +98,7 @@ const platforms = [
       <div class="hero-copy">
         <p class="eyebrow">
           {latest && <span class="pill">New · v{latest.version}</span>}
-          World of Warcraft addon manager
+          Addon manager for every World of Warcraft version
         </p>
         <h1>
           Your WoW addons, from multiple sources, <span class="accent">in one app.</span>
@@ -153,6 +161,13 @@ const platforms = [
       />
       <figcaption>A development build of Addonium 0.1.0.</figcaption>
     </figure>
+    <div class="versions reveal">
+      <p>Every game version Battle.net installs, each with its own addons</p>
+      <ul>
+        {GAME_VERSIONS.map((v) => <li>{v}</li>)}
+        <li class="test">{TEST_CLIENTS}</li>
+      </ul>
+    </div>
   </section>
 
   <section id="sources" class="wrap section split">
@@ -577,6 +592,40 @@ const platforms = [
     font-size: 0.85rem;
     /* Overlaps the transparent shadow margin at the bottom of the capture. */
     margin-top: -4.5%;
+  }
+
+  /* Game versions, as quiet chips in the site's own style */
+  .versions {
+    margin-top: clamp(2.5rem, 5vw, 3.5rem);
+    text-align: center;
+  }
+  .versions p {
+    margin: 0 0 1rem;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+  .versions ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.6rem;
+  }
+  .versions li {
+    padding: 0.45rem 1rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
+  .versions li.test {
+    border-style: dashed;
+    background: transparent;
+    color: var(--muted);
   }
 
   /* ---------- Sections ---------- */

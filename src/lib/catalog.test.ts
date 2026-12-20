@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DOCS, IMPORTERS, SOURCES, availableSources, listOf, plannedSources } from "./catalog";
+import { DOCS, GAME_VERSIONS, IMPORTERS, SOURCES, availableSources, listOf, plannedSources } from "./catalog";
 
 describe("listOf", () => {
   it("joins names in English", () => {
@@ -25,6 +25,11 @@ describe("catalog", () => {
     for (const s of SOURCES) expect(ELEMENTS[s.number - 1], s.name).toBe(s.symbol);
     const numbers = SOURCES.map((s) => s.number);
     expect(new Set(numbers).size).toBe(numbers.length);
+  });
+
+  it("lists game versions, Retail first", () => {
+    expect(GAME_VERSIONS[0]).toBe("Retail");
+    expect(new Set(GAME_VERSIONS).size).toBe(GAME_VERSIONS.length);
   });
 
   it("links to the player guide", () => {
