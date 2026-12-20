@@ -3,12 +3,18 @@
 // repo (docs/users/sources.md and docs/users/switching-from-wowup.md).
 //
 // A provider still in development is listed as "planned". An importer is listed only once it
-// ships. Tukui (addonium-app/addonium#143) joins SOURCES when its client lands, with the note
-// that it provides the official ElvUI and Tukui releases.
+// ships. Tukui (addonium-app/addonium#143) joins SOURCES when its client lands, as titanium
+// (22, Ti: the first and last letters of Tukui), with the note that it provides the official
+// ElvUI and Tukui releases.
+//
+// Each source is drawn as a real element whose symbol hints at its name. The Addonium mark is
+// element 119, just past the end of the real table.
 
 export type Status = "available" | "planned";
 
 export interface Source {
+  /** A real element: its atomic number and symbol. */
+  number: number;
   symbol: string;
   name: string;
   /** For tight spots such as the hero's tiles; defaults to name. */
@@ -19,16 +25,28 @@ export interface Source {
 }
 
 export const SOURCES: readonly Source[] = [
-  { symbol: "Cf", name: "CurseForge", status: "available", needs: "Your own API key (free)" },
+  // Californium: the abbreviation already fits.
   {
-    symbol: "Wa",
+    number: 98,
+    symbol: "Cf",
+    name: "CurseForge",
+    status: "available",
+    needs: "Your own API key (free)",
+  },
+  // Tungsten: W for Wago.
+  {
+    number: 74,
+    symbol: "W",
     name: "Wago Addons",
     status: "available",
     needs: "A key from an eligible Wago Patreon tier",
   },
-  { symbol: "Wi", name: "WoWInterface", status: "available", needs: "No key needed" },
+  // Iodine: I for Interface.
+  { number: 53, symbol: "I", name: "WoWInterface", status: "available", needs: "No key needed" },
+  // Hydrogen: H for Hub.
   {
-    symbol: "Gh",
+    number: 1,
+    symbol: "H",
     name: "GitHub Releases",
     short: "GitHub",
     status: "planned",
