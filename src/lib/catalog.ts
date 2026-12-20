@@ -88,6 +88,14 @@ export interface Feature extends Shipping {
   text: string;
 }
 
+/** Rollback, on main since addonium-app/addonium#176 (after 0.1.2). */
+export const ROLLBACK: Feature = {
+  symbol: "Rb",
+  title: "One-click rollback",
+  text: "Go back to the release you had before, downloaded again from the addon's source.",
+  since: NEXT,
+};
+
 export const FEATURES: readonly Feature[] = [
   {
     symbol: "Ad",
@@ -101,11 +109,7 @@ export const FEATURES: readonly Feature[] = [
     text: "Update one addon or a whole game version. Downloads are checked, folders are swapped atomically, and your WTF settings are backed up first.",
     since: "0.1.2",
   },
-  {
-    symbol: "Rb",
-    title: "One-click rollback",
-    text: "Go back to an addon's previous release when an update misbehaves, fetched again from its source.",
-  },
+  ROLLBACK,
   {
     symbol: "La",
     title: "A launcher that cooperates",

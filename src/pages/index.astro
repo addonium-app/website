@@ -1,7 +1,15 @@
 ---
 import ElementTile from "../components/ElementTile.astro";
 import Base from "../layouts/Base.astro";
-import { DOCS, GAME_VERSIONS, TEST_CLIENTS, catalogFor, listOf } from "../lib/catalog";
+import {
+  DOCS,
+  GAME_VERSIONS,
+  ROLLBACK,
+  TEST_CLIENTS,
+  catalogFor,
+  listOf,
+  ships,
+} from "../lib/catalog";
 import { MEASURED_ON, OTHER_MANAGERS, footprintBars, megabytes } from "../lib/footprint";
 import { downloadInfo, getLatestRelease } from "../lib/release";
 
@@ -83,8 +91,12 @@ const platforms = [
         </h1>
         <p class="hero-lead">
           Addonium is an open-source addon manager for Apple Silicon Macs. Bring your existing
-          addons with you, choose which sources to use, and update them with your settings backed
-          up first.
+          addons with you, choose which sources to use,{" "}
+          {
+            ships(ROLLBACK, latest?.version ?? null)
+              ? "and roll back an update when you need to."
+              : "and update them with your settings backed up first."
+          }
         </p>
         <div class="cta">
           {

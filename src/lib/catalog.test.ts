@@ -64,6 +64,12 @@ describe("catalogFor", () => {
     ]);
   });
 
+  it("adds rollback with the next release", () => {
+    const rollback = (v: string) => catalogFor(v).features.find((f) => f.symbol === "Rb")!.status;
+    expect(rollback("0.1.2")).toBe("planned");
+    expect(rollback("0.1.3")).toBe("available");
+  });
+
   it("adds the CurseForge app and Wago App importers with the next release", () => {
     const names = catalogFor("0.1.3").importers.map((i) => i.prose);
     expect(names).toContain("the CurseForge app");
