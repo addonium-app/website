@@ -1,0 +1,109 @@
+---
+// The platforms as element tiles, from the platform table. A platform is "Available" when the
+// latest release has a download for it. With no release yet, the first (macOS) is "In
+// development" and the rest "Planned".
+import { PLATFORMS } from "../lib/platforms";
+
+interface Props {
+  /** The `os` of each platform the latest release includes. */
+  available: readonly string[];
+  released: boolean;
+}
+const { available, released } = Astro.props;
+
+const SYMBOLS: Record<string, string> = { macos: "Ma", windows: "Wn", linux: "Lx" };
+const tiles = PLATFORMS.map((p, i) => {
+  const out = available.includes(p.os);
+  const live = out || (!released && i === 0);
+  return {
+    number: i + 1,
+    symbol: SYMBOLS[p.os] ?? p.name.slice(0, 2),
+    name: p.name,
+    detail: p.arch,
+    live,
+    status: out ? "Available" : live ? "In development" : "Planned",
+  };
+});
+---
+
+<ul class="platform-list">
+  {
+    tiles.map((p) => (
+      <li class:list={["platform reveal", { live: p.live }]}>
+        <span class="n" aria-hidden="true">
+          {p.number}
+        </span>
+        <span class="s" aria-hidden="true">
+          {p.symbol}
+        </span>
+        <span class="name">{p.name}</span>
+        <span class="detail">{p.detail}</span>
+        <span class="status">{p.status}</span>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .platform-list {
+    list-style: none;
+    margin: 0 auto;
+    padding: 0;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+  }
+  .platform {
+    width: 12rem;
+    aspect-ratio: 1;
+    border-radius: 22px;
+    padding: 1.1rem;
+    display: grid;
+    grid-template-rows: auto 1fr auto auto auto;
+    border: 1.5px dashed var(--border);
+    color: var(--muted);
+  }
+  .platform.live {
+    border: 1.5px solid transparent;
+    background:
+      linear-gradient(var(--surface), var(--surface)) padding-box,
+      linear-gradient(140deg, var(--violet-light), var(--amber)) border-box;
+    color: var(--fg);
+    box-shadow: var(--shadow);
+  }
+  .platform .n {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: var(--amber);
+    line-height: 1;
+  }
+  .platform .s {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 3rem;
+    line-height: 1;
+    align-self: center;
+  }
+  .platform .name {
+    font-weight: 650;
+  }
+  .platform .detail {
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .platform .status {
+    margin-top: 0.5rem;
+    justify-self: start;
+    font-size: 0.75rem;
+    font-weight: 650;
+    padding: 0.1rem 0.55rem;
+    border-radius: 999px;
+    background: var(--surface-2);
+  }
+  .platform.live .status {
+    background: color-mix(in srgb, var(--accent) 16%, transparent);
+    color: var(--accent);
+  }
+</style>

@@ -153,14 +153,26 @@ code {
   background: rgb(127 127 127 / 0.12);
 }
 
-/* Header */
+/* Anchors land below the fixed header; scrolling to them glides unless motion is reduced. */
+html {
+  scroll-padding-top: 5.5rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* Header: always on screen, a dark glass bar that matches the hero below it on every page. */
 .site-header {
-  position: sticky;
-  top: 0;
-  z-index: 5;
-  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 10;
+  color: var(--night-fg);
+  background: rgb(16 15 32 / 0.8);
+  -webkit-backdrop-filter: saturate(1.4) blur(14px);
   backdrop-filter: saturate(1.4) blur(14px);
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid rgb(255 255 255 / 0.08);
 }
 .site-header nav {
   display: flex;
@@ -186,23 +198,170 @@ code {
 .site-header a:not(.button):hover {
   opacity: 1;
 }
+.site-header .button {
+  background: var(--violet);
+  color: #fff;
+}
+.site-header .button[aria-current="page"] {
+  box-shadow:
+    0 0 0 2px var(--night),
+    0 0 0 4px var(--violet-light);
+}
 .brand img {
   height: 30px;
   width: auto;
 }
-/* On the landing page the header sits on the dark hero. */
-.landing .site-header {
-  position: absolute;
-  inset: 0 0 auto;
-  background: transparent;
-  backdrop-filter: none;
-  border: 0;
-  color: var(--night-fg);
+/* On the homepage the bar starts clear over the hero and turns to glass as you scroll. */
+@supports (animation-timeline: scroll()) {
+  .landing .site-header {
+    animation: header-glass linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 6rem;
+  }
 }
-.landing .site-header .button {
+@keyframes header-glass {
+  from {
+    background-color: rgb(16 15 32 / 0);
+    border-bottom-color: transparent;
+  }
+}
+
+/* A link that leaves addonium.app */
+.ext {
+  display: inline-block;
+  width: 0.72em;
+  height: 0.72em;
+  margin-left: 0.25em;
+  vertical-align: 0.02em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.7;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Subpages open with a dark title band, like the homepage's hero. */
+.page-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--night);
+  color: var(--night-fg);
+  padding: clamp(7rem, 12vw, 8.5rem) 0 clamp(3rem, 6vw, 4.5rem);
+}
+.page-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(36rem 22rem at 85% 10%, rgb(90 72 224 / 0.4), transparent 70%),
+    radial-gradient(24rem 16rem at 5% 100%, rgb(245 165 36 / 0.1), transparent 70%);
+}
+.page-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(var(--night-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--night-line) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 60% 90% at 80% 20%, #000 15%, transparent 70%);
+}
+.page-hero h1 {
+  font-size: clamp(2.3rem, 5vw, 3.4rem);
+  margin: 0.4rem 0 1rem;
+}
+.page-hero p {
+  color: var(--night-muted);
+  max-width: 46rem;
+}
+.page-hero .lead {
+  color: var(--night-fg);
+  opacity: 0.88;
+}
+.page-hero a:not(.button) {
+  color: var(--violet-light);
+}
+.page-hero .kicker {
+  color: var(--violet-light);
+}
+.page-hero .button:not(.ghost) {
   background: var(--violet);
   color: #fff;
 }
+.page-hero .button.ghost {
+  color: var(--night-fg);
+  border-color: rgb(255 255 255 / 0.25);
+}
+
+/* Sections shared by the homepage and the download page */
+.section {
+  padding-block: clamp(4.5rem, 10vw, 7.5rem);
+}
+.section-head {
+  max-width: 44rem;
+  margin: 0 auto clamp(2.5rem, 5vw, 3.5rem);
+  text-align: center;
+}
+.section-head h2 {
+  font-size: clamp(2rem, 4.5vw, 3rem);
+  margin: 0.4rem 0 1rem;
+}
+.section-head p {
+  font-size: 1.08rem;
+  margin: 0;
+}
+.kicker {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 0.8rem;
+  color: var(--accent);
+}
+.cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.cta.center {
+  justify-content: center;
+}
+.button.big {
+  padding: 0.95rem 1.6rem;
+  font-size: 1.02rem;
+}
+
+/* Scroll-driven entrances: progressive enhancement, CSS only. Browsers without scroll
+   timelines, and anyone who prefers reduced motion, get static content. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+
 @media (max-width: 40rem) {
   .hide-sm {
     display: none;
