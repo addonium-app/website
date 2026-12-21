@@ -1,5 +1,6 @@
 ---
 import ElementTile from "../components/ElementTile.astro";
+import PlatformTiles from "../components/PlatformTiles.astro";
 import Base from "../layouts/Base.astro";
 import {
   DOCS,
@@ -70,18 +71,6 @@ const principles = [
   },
 ];
 
-const platforms = [
-  {
-    number: 1,
-    symbol: "Ma",
-    name: "macOS",
-    detail: "Apple Silicon",
-    status: latest ? "Available" : "In development",
-    live: true,
-  },
-  { number: 2, symbol: "Wn", name: "Windows", detail: "64-bit", status: "Planned", live: false },
-  { number: 3, symbol: "Lx", name: "Linux", detail: "x86-64", status: "Planned", live: false },
-];
 ---
 
 <Base
@@ -392,23 +381,10 @@ const platforms = [
         <a href="https://github.com/addonium-app/addonium/milestones">roadmap</a>.
       </p>
     </header>
-    <ul class="platform-list">
-      {
-        platforms.map((p) => (
-          <li class:list={["platform reveal", { live: p.live }]}>
-            <span class="n" aria-hidden="true">
-              {p.number}
-            </span>
-            <span class="s" aria-hidden="true">
-              {p.symbol}
-            </span>
-            <span class="name">{p.name}</span>
-            <span class="detail">{p.detail}</span>
-            <span class="status">{p.status}</span>
-          </li>
-        ))
-      }
-    </ul>
+    <PlatformTiles
+      available={latest?.platforms.map((p) => p.platform.os) ?? []}
+      released={latest !== null}
+    />
   </section>
 
   <section class="wrap section closing-wrap">
@@ -517,18 +493,6 @@ const platforms = [
     color: var(--night-muted);
     max-width: 34rem;
     margin: 1.25rem 0 1.75rem;
-  }
-  .cta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-  }
-  .cta.center {
-    justify-content: center;
-  }
-  .button.big {
-    padding: 0.95rem 1.6rem;
-    font-size: 1.02rem;
   }
   .hero .button:not(.ghost) {
     background: var(--violet);
@@ -677,31 +641,6 @@ const platforms = [
   }
 
   /* ---------- Sections ---------- */
-  .section {
-    padding-block: clamp(4.5rem, 10vw, 7.5rem);
-  }
-  .section-head {
-    max-width: 44rem;
-    margin: 0 auto clamp(2.5rem, 5vw, 3.5rem);
-    text-align: center;
-  }
-  .section-head h2 {
-    font-size: clamp(2rem, 4.5vw, 3rem);
-    margin: 0.4rem 0 1rem;
-  }
-  .section-head p {
-    font-size: 1.08rem;
-    margin: 0;
-  }
-  .kicker {
-    margin: 0;
-    font-family: var(--display);
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.14em;
-    font-size: 0.8rem;
-    color: var(--accent);
-  }
 
   /* Two-column sections: copy beside an illustration */
   .split {
@@ -940,14 +879,6 @@ const platforms = [
     line-height: 1.5;
     color: var(--muted);
   }
-  .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
 
   /* Features as element cards */
   .features {
@@ -983,8 +914,7 @@ const platforms = [
     grid-template-rows: auto 1fr;
     margin-bottom: 1.1rem;
   }
-  .feature-tile .n,
-  .platform .n {
+  .feature-tile .n {
     font-family: var(--display);
     font-weight: 700;
     font-size: 0.62rem;
@@ -1080,65 +1010,6 @@ const platforms = [
     color: var(--night-muted);
   }
 
-  /* Platforms as element tiles */
-  .platform-list {
-    list-style: none;
-    margin: 0 auto;
-    padding: 0;
-    display: flex;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 1.25rem;
-  }
-  .platform {
-    width: 12rem;
-    aspect-ratio: 1;
-    border-radius: 22px;
-    padding: 1.1rem;
-    display: grid;
-    grid-template-rows: auto 1fr auto auto auto;
-    border: 1.5px dashed var(--border);
-    color: var(--muted);
-  }
-  .platform.live {
-    border: 1.5px solid transparent;
-    background:
-      linear-gradient(var(--surface), var(--surface)) padding-box,
-      linear-gradient(140deg, var(--violet-light), var(--amber)) border-box;
-    color: var(--fg);
-    box-shadow: var(--shadow);
-  }
-  .platform .n {
-    font-size: 0.85rem;
-  }
-  .platform .s {
-    font-family: var(--display);
-    font-weight: 700;
-    font-size: 3rem;
-    line-height: 1;
-    align-self: center;
-  }
-  .platform .name {
-    font-weight: 650;
-  }
-  .platform .detail {
-    font-size: 0.85rem;
-    color: var(--muted);
-  }
-  .platform .status {
-    margin-top: 0.5rem;
-    justify-self: start;
-    font-size: 0.75rem;
-    font-weight: 650;
-    padding: 0.1rem 0.55rem;
-    border-radius: 999px;
-    background: var(--surface-2);
-  }
-  .platform.live .status {
-    background: color-mix(in srgb, var(--accent) 16%, transparent);
-    color: var(--accent);
-  }
-
   /* Closing call to action */
   .closing-wrap {
     padding-top: 0;
@@ -1200,11 +1071,6 @@ const platforms = [
      scroll timelines, and anyone who prefers reduced motion, get static content. */
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
-      .reveal {
-        animation: rise linear both;
-        animation-timeline: view();
-        animation-range: entry 0% entry 60%;
-      }
       .footprint .bar {
         animation: grow linear both;
         animation-timeline: view();
@@ -1216,12 +1082,6 @@ const platforms = [
         animation-range: entry 10% cover 40%;
         transform-origin: 50% 0;
       }
-    }
-  }
-  @keyframes rise {
-    from {
-      opacity: 0;
-      transform: translateY(28px);
     }
   }
   @keyframes grow {

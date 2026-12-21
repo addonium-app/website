@@ -1,11 +1,14 @@
 ---
+import External from "../components/External.astro";
+import PlatformTiles from "../components/PlatformTiles.astro";
 import Base from "../layouts/Base.astro";
 import { DOCS, GAME_VERSIONS, TEST_CLIENTS, catalogFor, listOf } from "../lib/catalog";
+import { megabytes } from "../lib/footprint";
 import { downloadInfo, getLatestRelease } from "../lib/release";
 
 const latest = downloadInfo(await getLatestRelease());
 const { availableSources, plannedSources, importers } = catalogFor(latest?.version ?? null);
-const mb = (bytes: number) => `${(bytes / 1_000_000).toFixed(1)} MB`;
+const RELEASES = "https://github.com/addonium-app/addonium/releases";
 const date = latest
   ? new Date(latest.publishedAt).toLocaleDateString("en-GB", {
       day: "numeric",
@@ -14,99 +17,321 @@ const date = latest
       timeZone: "UTC",
     })
   : "";
+const hasMac = latest?.platforms.some(({ platform }) => platform.os === "macos") ?? false;
+const lower = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
 ---
 
-<Base title="Download" description="Download Addonium for Apple Silicon Macs.">
-  <h1>Download Addonium</h1>
+<Base title="Download" description="Download Addonium for Apple Silicon Macs." prose={false}>
+  <Fragment slot="intro">
+    <p class="kicker">Download</p>
+    <h1>Download Addonium</h1>
+    {
+      latest ? (
+        <>
+          <p class="lead">
+            Version {latest.version}, released {date}. Free and open source.
+          </p>
+          <div class="cta">
+            {latest.platforms.map(({ platform, files }) => (
+              <a class="button big" href={files[0]!.url}>
+                Download for {platform.name}
+              </a>
+            ))}
+            <a class="button ghost big" href={latest.releaseUrl}>
+              Release notes
+              <External />
+            </a>
+          </div>
+          <p class="facts">
+            {[
+              ...latest.platforms.map(
+                ({ platform, files }) =>
+                  `${files[0]!.name} · ${megabytes(files[0]!.size)} · ${platform.name} (${platform.arch})`,
+              ),
+              ...(hasMac ? ["macOS 13 or later"] : []),
+            ].join(" · ")}
+          </p>
+        </>
+      ) : (
+        <>
+          <p class="lead">Not released yet. Addonium is in early development.</p>
+          <div class="cta">
+            <a class="button big" href={RELEASES}>
+              Follow releases
+              <External />
+            </a>
+          </div>
+          <p>
+            On GitHub, choose <strong>Watch → Custom → Releases</strong>, or subscribe to the{" "}
+            <a href={`${RELEASES}.atom`}>releases feed</a>. Progress is on the{" "}
+            <a href="https://github.com/addonium-app/addonium/milestones">roadmap</a>.
+          </p>
+        </>
+      )
+    }
+  </Fragment>
 
   {
-    latest ? (
-      <>
-        <p>
-          <strong>Version {latest.version}</strong>, released {date}.{" "}
-          <a href={latest.releaseUrl}>Release notes and all files</a>
-        </p>
-        {latest.platforms.map(({ platform, files }) => (
-          <div class="card" id={platform.os}>
-            <h2>
-              {platform.name} <small>({platform.arch})</small>
-            </h2>
-            {files.map((file, i) => (
-              <p>
-                <a class={i === 0 ? "button" : undefined} href={file.url}>
-                  {i === 0 ? `Download for ${platform.name}` : file.label}
-                </a>{" "}
-                {file.name} · {mb(file.size)}
-                {file.sha256 && (
-                  <>
-                    <br />
-                    SHA-256: <code>{file.sha256}</code>
-                  </>
-                )}
-              </p>
-            ))}
-          </div>
-        ))}
-        {latest.platforms.some(({ platform }) => platform.os === "macos") && (
-          <h2>Installing on macOS</h2>
-          <ol>
-            <li>Open the downloaded <code>.dmg</code>.</li>
-            <li>Drag Addonium into your Applications folder.</li>
-            <li>
+    hasMac && (
+      <section class="wrap section">
+        <header class="section-head reveal">
+          <p class="kicker">Install</p>
+          <h2>Three steps on a Mac</h2>
+        </header>
+        <ol class="cards steps">
+          <li class="card-item reveal">
+            <span class="n" aria-hidden="true">
+              01
+            </span>
+            <h3>Open the disk image</h3>
+            <p>
+              Open the <code>.dmg</code> you downloaded.
+            </p>
+          </li>
+          <li class="card-item reveal">
+            <span class="n" aria-hidden="true">
+              02
+            </span>
+            <h3>Drag to Applications</h3>
+            <p>Drag Addonium into your Applications folder.</p>
+          </li>
+          <li class="card-item reveal">
+            <span class="n" aria-hidden="true">
+              03
+            </span>
+            <h3>Open it</h3>
+            <p>
               Open it from Applications. The app is signed and notarized by Apple, so macOS opens it
               without warnings.
-            </li>
-          </ol>
-        )}
-      </>
-    ) : (
-      <div class="card">
-        <p>
-          <strong>Not released yet.</strong> Addonium is in early development.
-        </p>
-        <p>
-          To hear about the first release, open the{" "}
-          <a href="https://github.com/addonium-app/addonium/releases">releases page</a> and choose{" "}
-          <strong>Watch → Custom → Releases</strong> on GitHub, or subscribe to the{" "}
-          <a href="https://github.com/addonium-app/addonium/releases.atom">releases feed</a>.
-          Progress is on the{" "}
-          <a href="https://github.com/addonium-app/addonium/milestones">roadmap</a>.
-        </p>
-      </div>
+            </p>
+          </li>
+        </ol>
+      </section>
     )
   }
 
-  <h2>Requirements</h2>
-  <ul>
-    <li>A Mac with Apple Silicon (M-series) running macOS 13 or later. Intel Macs aren't supported.</li>
-    <li>
-      World of Warcraft installed through Battle.net. Any game version works:{" "}
-      {GAME_VERSIONS.join(", ")}, and their {TEST_CLIENTS}.
-    </li>
-    <li>
-      For each source you turn on:
-      <ul>
-        {
-          availableSources.map((s) => (
-            <li>
-              <strong>{s.name}</strong>: {s.needs.charAt(0).toLowerCase() + s.needs.slice(1)}
-              {s.note && ` (${s.note.charAt(0).toLowerCase() + s.note.slice(1)})`}
-            </li>
-          ))
-        }
+  <section class="band">
+    <div class="wrap section">
+      <header class="section-head reveal">
+        <p class="kicker">Requirements</p>
+        <h2>What you need</h2>
+      </header>
+      <ul class="cards">
+        <li class="card-item reveal">
+          <h3>A Mac with Apple Silicon</h3>
+          <p>An M-series Mac running macOS 13 or later. Intel Macs aren't supported.</p>
+        </li>
+        <li class="card-item reveal">
+          <h3>World of Warcraft</h3>
+          <p>Installed through Battle.net. Any game version works:</p>
+          <ul class="chips">
+            {GAME_VERSIONS.map((v) => <li>{v}</li>)}
+            <li class="test">{TEST_CLIENTS}</li>
+          </ul>
+        </li>
+        <li class="card-item reveal">
+          <h3>Your sources</h3>
+          <ul class="sources">
+            {
+              availableSources.map((s) => (
+                <li>
+                  <strong>{s.name}</strong>: {lower(s.needs)}
+                  {s.note && ` (${lower(s.note)})`}
+                </li>
+              ))
+            }
+          </ul>
+          {
+            plannedSources.length > 0 && (
+              <p>
+                {listOf(plannedSources.map((s) => s.name))}{" "}
+                {plannedSources.length > 1 ? "are" : "is"} planned.
+              </p>
+            )
+          }
+          <a class="more" href={DOCS.sources}>Connecting your sources<External /></a>
+        </li>
       </ul>
-      {
-        plannedSources.length > 0 &&
-          `${listOf(plannedSources.map((s) => s.name))} ${plannedSources.length > 1 ? "are" : "is"} planned. `
-      }
-      See <a href={DOCS.sources}>Connecting your sources</a>.
-    </li>
-  </ul>
+    </div>
+  </section>
 
-  <h2>Switching from another manager</h2>
-  <p>
-    Addonium can read the records of {listOf(importers.map((i) => i.prose))} to recognise the
-    addons you already have. See{" "}
-    <a href={DOCS.switching}>Switching from another addon manager</a>.
-  </p>
+  <section class="wrap section narrow">
+    <header class="section-head reveal">
+      <p class="kicker">Switching</p>
+      <h2>Coming from another manager?</h2>
+      <p class="muted">
+        Addonium can read the records of {listOf(importers.map((i) => i.prose))} to recognise the
+        addons you already have.
+      </p>
+    </header>
+    <p class="center reveal">
+      <a class="more" href={DOCS.switching}>Switching from another addon manager<External /></a>
+    </p>
+  </section>
+
+  {
+    latest && (
+      <section class="band">
+        <div class="wrap section">
+          <header class="section-head reveal">
+            <p class="kicker">Files</p>
+            <h2>Every file in this release</h2>
+            <p class="muted">Check a download against its SHA-256 if you like.</p>
+          </header>
+          <div class="files reveal">
+            {latest.platforms.map(({ platform, files }) =>
+              files.map((file) => (
+                <div class="file">
+                  <div>
+                    <a href={file.url}>{file.label}</a>
+                    <span class="muted">
+                      {" "}
+                      · {platform.name} · {megabytes(file.size)}
+                    </span>
+                    <div class="name">{file.name}</div>
+                  </div>
+                  {file.sha256 && <code class="sha">{file.sha256}</code>}
+                </div>
+              )),
+            )}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="wrap section">
+    <header class="section-head reveal">
+      <p class="kicker">Platforms</p>
+      <h2>Mac first. Windows and Linux next.</h2>
+      <p class="muted">
+        The ports are on the <a href="https://github.com/addonium-app/addonium/milestones"
+          >roadmap<External /></a
+        >.
+      </p>
+    </header>
+    <PlatformTiles
+      available={latest?.platforms.map((p) => p.platform.os) ?? []}
+      released={latest !== null}
+    />
+  </section>
 </Base>
+
+<style>
+  .facts {
+    margin: 1.5rem 0 0;
+    font-size: 0.88rem;
+  }
+
+  .band {
+    background: var(--surface-2);
+    border-block: 1px solid var(--border);
+  }
+  .narrow .section-head {
+    margin-bottom: 1rem;
+  }
+  .center {
+    text-align: center;
+    margin: 0;
+  }
+
+  .cards {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+    gap: 1.25rem;
+  }
+  .card-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.6rem;
+    box-shadow: var(--shadow);
+  }
+  .card-item h3 {
+    font-size: 1.2rem;
+    margin: 0 0 0.5rem;
+  }
+  .card-item p {
+    margin: 0 0 0.75rem;
+    color: var(--muted);
+  }
+  .card-item p:last-child {
+    margin-bottom: 0;
+  }
+  .steps .n {
+    display: block;
+    margin-bottom: 0.9rem;
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: var(--amber);
+  }
+
+  .chips {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .chips li {
+    padding: 0.25rem 0.7rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 0.82rem;
+  }
+  .chips li.test {
+    border-style: dashed;
+    background: transparent;
+    color: var(--muted);
+  }
+  .sources {
+    margin: 0 0 0.75rem;
+    padding-left: 1.1rem;
+    color: var(--muted);
+  }
+  .sources li + li {
+    margin-top: 0.3rem;
+  }
+  .sources strong {
+    color: var(--fg);
+  }
+  .more {
+    font-weight: 650;
+  }
+
+  .files {
+    display: grid;
+    gap: 0.75rem;
+    max-width: 50rem;
+    margin: 0 auto;
+  }
+  .file {
+    display: grid;
+    gap: 0.6rem;
+    padding: 1rem 1.25rem;
+    border-radius: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+  .file a {
+    font-weight: 650;
+  }
+  .file .name {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-top: 0.15rem;
+  }
+  .sha {
+    font-size: 0.78rem;
+    overflow-wrap: anywhere;
+    color: var(--muted);
+  }
+</style>

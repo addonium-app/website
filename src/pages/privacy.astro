@@ -11,13 +11,15 @@ const LAST_UPDATED = "21 December 2026";
   title="Privacy policy"
   description="Addonium collects no personal data: no accounts, no telemetry, no cookies. What the app and this website do, and which services they contact."
 >
-  <h1>Privacy policy</h1>
-  <p class="lead">
-    Short version: Addonium doesn't collect any data about you. There are no accounts, no
-    analytics, no telemetry and no cookies, and there is no Addonium server. The app only reaches
-    the network or reads folders outside its own when you've asked it to.
-  </p>
-  <p><small>Last updated {LAST_UPDATED}.</small></p>
+  <Fragment slot="intro">
+    <h1>Privacy policy</h1>
+    <p class="lead">
+      Short version: Addonium doesn't collect any data about you. There are no accounts, no
+      analytics, no telemetry and no cookies, and there is no Addonium server. The app only reaches
+      the network or reads folders outside its own when you've asked it to.
+    </p>
+    <p><small>Last updated {LAST_UPDATED}.</small></p>
+  </Fragment>
 
   <h2>Who we are</h2>
   <p>

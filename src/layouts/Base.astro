@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+import External from "../components/External.astro";
 import { downloadInfo, getLatestRelease } from "../lib/release";
 
 interface Props {
@@ -7,8 +8,14 @@ interface Props {
   description: string;
   /** Full-bleed page (the landing page) with the header over a dark hero. */
   landing?: boolean;
+  /**
+   * Subpages: set the content in a narrow text column (the default). The page's heading goes in
+   * the "intro" slot, shown in the dark title band.
+   */
+  prose?: boolean;
 }
-const { title, description, landing = false } = Astro.props;
+const { title, description, landing = false, prose = true } = Astro.props;
+const here = Astro.url.pathname;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const fullTitle = title === "Addonium" ? title : `${title} · Addonium`;
 const ogImage = new URL("/og.png", Astro.site);
@@ -50,39 +57,24 @@ const released = downloadInfo(await getLatestRelease()) !== null;
     <header class="site-header">
       <nav aria-label="Main" class="wrap">
         <a class="brand" href="/" aria-label="Addonium home">
-          {
-            landing ? (
-              <img src="/brand/lockup-dark.svg" alt="" width="148" height="30" />
-            ) : (
-              <picture>
-                <source srcset="/brand/lockup-dark.svg" media="(prefers-color-scheme: dark)" />
-                <img src="/brand/lockup-light.svg" alt="" width="148" height="30" />
-              </picture>
-            )
-          }
+          <img src="/brand/lockup-dark.svg" alt="" width="148" height="30" />
         </a>
         <ul>
-          {
-            landing && (
-              <>
-                <li class="hide-sm">
-                  <a href="#sources">Sources</a>
-                </li>
-                <li class="hide-sm">
-                  <a href="#features">Features</a>
-                </li>
-                <li class="hide-sm">
-                  <a href="#principles">Principles</a>
-                </li>
-              </>
-            )
-          }
-          <li><a href="https://docs.addonium.app">Docs</a></li>
-          <li class="hide-sm"><a href="https://github.com/addonium-app/addonium">GitHub</a></li>
+          <li class="hide-sm"><a href="/#sources">Sources</a></li>
+          <li class="hide-sm"><a href="/#features">Features</a></li>
+          <li class="hide-sm"><a href="/#principles">Principles</a></li>
+          <li><a href="https://docs.addonium.app">Docs<External /></a></li>
+          <li class="hide-sm">
+            <a href="https://github.com/addonium-app/addonium">GitHub<External /></a>
+          </li>
           <li>
             {
               released ? (
-                <a class="button small" href="/download/">
+                <a
+                  class="button small"
+                  href="/download/"
+                  aria-current={here.startsWith("/download") ? "page" : undefined}
+                >
                   Download
                 </a>
               ) : (
@@ -96,7 +88,16 @@ const released = downloadInfo(await getLatestRelease()) !== null;
       </nav>
     </header>
 
-    <main id="content" class:list={{ "wrap prose": !landing }}>
+    {
+      !landing && (
+        <section class="page-hero">
+          <div class="wrap">
+            <slot name="intro" />
+          </div>
+        </section>
+      )
+    }
+    <main id="content" class:list={{ "wrap prose": !landing && prose }}>
       <slot />
     </main>
 
