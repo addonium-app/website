@@ -13,7 +13,7 @@
     "og": "\"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome\" --headless=new --disable-gpu --hide-scrollbars --window-size=1200,630 --virtual-time-budget=2000 --screenshot=public/og.png \"file://$PWD/scripts/og.html\""
   },
   "dependencies": {
-    "astro": "7.5.1"
+    "astro": "7.5.2"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
